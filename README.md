@@ -1,0 +1,52 @@
+# Robot palletising cell: machine safety to ISO 13849-1
+
+A worked example of functional safety for a robot palletising cell, from risk assessment to validation plan. It covers five safety functions, calculates their performance levels with real component data, and tests the safety logic in simulation.
+
+**Result:** all five safety functions reach the required PL d in the calculation. The cell is fictional: it has not been built, and the result has not been checked in SISTEMA yet.
+
+![Plan view of the cell](docs/layout.svg)
+
+| Safety function | PLr | PL, robot stop | PL, conveyor stop |
+| --- | --- | --- | --- |
+| SF1 Guard door interlock | d | d | e |
+| SF2 Light curtain with muting | d | d | e |
+| SF3 Emergency stop | d | d | e |
+| SF4 Enabling device and reduced speed | d | d | not applicable |
+| SF5 Manual reset and restart prevention | d | d | e |
+
+## Documents
+
+1. [Cell description and risk assessment](docs/01-risk-assessment.md)
+2. [Safety requirements specification](docs/02-safety-requirements.md)
+3. [Performance level calculation](docs/03-pl-calculation.md)
+4. [Validation plan](docs/04-validation-plan.md)
+5. [Entering the project in SISTEMA](docs/05-sistema-guide.md)
+
+## What the work showed
+
+- **The robot controller sets the limit.** It causes 74% to 97% of the PFH in the PLC-based robot stops, so better sensors would hardly change the result.
+- **Muting has a cost.** The muting sensors contribute about three times as much PFH as the light curtain they suspend.
+- **Muting cannot see everything.** Nothing in the logic detects a person walking beside a pallet. The gap has to be too narrow, and that needs a physical test.
+
+## Run it
+
+Python 3.10 or later. The calculation has no dependencies; the tests need pytest.
+
+```
+python -m plcalc
+python -m pip install pytest
+python -m pytest
+```
+
+| Folder | Content |
+| --- | --- |
+| `plcalc` | MTTFD, DC, PFH and PL calculation, with the data of this cell |
+| `safety_logic` | Reference model of the logic, one scan at a time |
+| `tests` | Checks against published values, and the logic cases of the validation plan |
+
+## Limits
+
+- This is a study project, not a conformity assessment. Do not use it to release a machine.
+- ISO 10218-2:2025 and EN 415-4:2025 apply to a cell like this. Their full text was not available, so the PLr values still need to be checked against them.
+- The logic model checks the specification. It is not PLC code.
+- In the EU, [Regulation 2023/1230](https://osha.europa.eu/en/legislation/directive/regulation-20231230eu-machinery) replaces the Machinery Directive from 20 January 2027.

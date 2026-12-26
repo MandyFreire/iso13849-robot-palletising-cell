@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 466" font-family="Arial, Helvetica, sans-serif" font-size="12" role="img" aria-label="Plan view of the palletising cell">
+<rect width="760" height="466" fill="#ffffff"/>
+<text x="24" y="28" font-size="15" font-weight="bold">Plan view, not to scale</text>
+<g fill="#eeeeec" stroke="#8a8a84"><rect x="24" y="175" width="300" height="30"/><rect x="300" y="260" width="436" height="60"/></g>
+<g fill="none" stroke="#8a8a84"><rect x="150" y="168" width="84" height="44" stroke-width="2"/><rect x="304" y="264" width="64" height="52"/><rect x="390" y="264" width="72" height="52" stroke-width="2"/><circle cx="410" cy="190" r="112" stroke-dasharray="5 4"/></g>
+<circle cx="410" cy="190" r="20" fill="#8a8a84"/>
+<g fill="none" stroke="#1b1b1b" stroke-width="3"><path d="M200 168V60H570V252"/><path d="M200 212V376H230"/><path d="M310 376H570V328"/></g>
+<g stroke="#1f6fd0" stroke-width="6"><path d="M230 376H310"/><path d="M570 252V328"/><path d="M360 440H384"/></g>
+<g fill="#8a8a84"><rect x="526" y="254" width="6" height="72"/><rect x="546" y="254" width="6" height="72"/></g>
+<rect x="394" y="388" width="16" height="16" fill="#1f6fd0"/><rect x="40" y="388" width="16" height="16" fill="none" stroke="#1f6fd0" stroke-width="2"/>
+<g fill="#cc3333"><circle cx="350" cy="396" r="7"/><circle cx="600" cy="238" r="7"/><circle cx="130" cy="232" r="7"/><circle cx="31" cy="440" r="7"/></g>
+<g fill="#1b1b1b"><text x="24" y="164">Carton infeed</text><text x="182" y="158" text-anchor="end" fill="#555555">Tunnel</text><text x="336" y="338" text-anchor="middle">Dispenser</text><text x="426" y="294" text-anchor="middle">Pallet</text><text x="668" y="294" text-anchor="middle">3-pallet buffer</text><text x="410" y="154" text-anchor="middle" font-size="13" font-weight="bold">Palletising robot</text><text x="410" y="116" text-anchor="middle" fill="#555555">Robot reach</text><text x="556" y="82" text-anchor="end" fill="#555555">Fence</text><text x="554" y="346" text-anchor="end" fill="#555555">Muting sensors</text></g>
+<g font-weight="bold"><text x="270" y="402" text-anchor="middle">SF1 Guard door</text><text x="584" y="346">SF2 Light curtain</text><text x="418" y="401">SF5 Reset</text><text x="64" y="401">SF4 Teach pendant</text></g>
+<text x="46" y="444">SF3 Emergency stop button (also on the pendant)</text><text x="392" y="444">Opening protected by a safety function</text>
+</svg>
