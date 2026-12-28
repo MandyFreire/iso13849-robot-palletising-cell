@@ -1,6 +1,6 @@
 # Robot palletising cell: machine safety to ISO 13849-1
 
-A worked example of functional safety for a robot palletising cell, from risk assessment to validation plan. It covers five safety functions, calculates their performance levels with real component data, and tests the safety logic in simulation.
+A worked example of functional safety for a robot palletising cell, from risk assessment to validation plan. It covers five safety functions, calculates their performance levels with real component data, and tests the safety logic in Python and in CODESYS simulation.
 
 **Result:** all five safety functions reach the required PL d in the calculation. The cell is fictional: it has not been built, and the result has not been checked in SISTEMA yet.
 

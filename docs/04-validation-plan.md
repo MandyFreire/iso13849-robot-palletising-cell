@@ -17,7 +17,7 @@ ISO 13849-1:2023 [moved the validation requirements](https://publikationen.dguv.
 
 ## Validation by testing
 
-The model column refers to `tests/test_safety_logic.py`. For every hardware test, record the date, tester, instrument and result.
+The model column refers to `tests/test_safety_logic.py`. The cases V01 to V11 and V13 to V20 also pass as a PLC program [in CODESYS simulation](06-codesys-simulation.md). For every hardware test, record the date, tester, instrument and result.
 
 | ID | Function | Action | Expected result | Model | Hardware |
 | --- | --- | --- | --- | --- | --- |

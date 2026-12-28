@@ -2,7 +2,7 @@
 
 The safety logic of SF1, SF2, SF3 and SF5 is written in Structured Text and can run in the CODESYS simulator, with no PLC. A test program repeats the logic cases of the [validation plan](04-validation-plan.md) and shows the result as one variable.
 
-**Status:** the source has been tested in Python, where it behaves exactly like the reference model. It has not been compiled in CODESYS yet.
+**Result on 28 December 2026:** the program compiled in CODESYS V3.5 SP22 Patch 6 with 0 errors and 0 warnings. In simulation on CODESYS Control Win V3 x64, with a 20 ms task, all 69 checks passed. The same source also behaves exactly like the Python reference model with random inputs. Operating the cell by hand, as described below, has not been tested yet.
 
 This is a simulation of the logic. Standard CODESYS is not a certified safety controller, so this program must not be used to protect people. SF4 is not included because it sits inside the robot controller.
 
