@@ -125,6 +125,12 @@ def test_v07_slow_muting_sequence_is_refused(cell):
     assert not cell.run(0.5, muting_2=True).muting
 
 
+def test_v07_sensors_almost_together_are_refused(cell):
+    cell.run(0.1, muting_1=True)
+    out = cell.run(muting_2=True)
+    assert out.contactors and not out.muting
+
+
 def test_v08_muting_sensor_stuck_on_does_not_mute_the_next_person(cell):
     cell.run(20, muting_1=True)
     assert not cell.run(1, muting_2=True).muting

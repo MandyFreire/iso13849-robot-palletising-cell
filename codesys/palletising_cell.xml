@@ -1,0 +1,1515 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project xmlns="http://www.plcopen.org/xml/tc6_0200">
+  <fileHeader companyName="" productName="Palletising cell" productVersion="1.0" creationDateTime="2026-12-28T00:00:00" />
+  <contentHeader name="Palletising cell">
+    <coordinateInfo>
+      <fbd>
+        <scaling x="1" y="1" />
+      </fbd>
+      <ld>
+        <scaling x="1" y="1" />
+      </ld>
+      <sfc>
+        <scaling x="1" y="1" />
+      </sfc>
+    </coordinateInfo>
+  </contentHeader>
+  <types>
+    <dataTypes />
+    <pous>
+      <pou name="FB_TwoChannel" pouType="functionBlock">
+        <interface>
+          <inputVars>
+            <variable name="xChannelA">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xChannelB">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="lrCycle">
+              <type>
+                <LREAL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">seconds since the last call</xhtml>
+              </documentation>
+            </variable>
+          </inputVars>
+          <outputVars>
+            <variable name="xOk">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xFault">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+          </outputVars>
+          <localVars>
+            <variable name="lrDiscrepancy">
+              <type>
+                <LREAL />
+              </type>
+            </variable>
+          </localVars>
+          <localVars constant="true">
+            <variable name="lrDiscrepancyMax">
+              <type>
+                <LREAL />
+              </type>
+              <initialValue>
+                <simpleValue value="0.5" />
+              </initialValue>
+            </variable>
+          </localVars>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">Two redundant channels. Channels that disagree too long latch a fault, which clears only after both channels have opened.</xhtml>
+          </documentation>
+        </interface>
+        <body>
+          <ST>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">IF xChannelA &lt;&gt; xChannelB THEN
+    lrDiscrepancy := lrDiscrepancy + lrCycle;
+ELSE
+    lrDiscrepancy := 0.0;
+END_IF
+
+IF lrDiscrepancy &gt; lrDiscrepancyMax THEN
+    xFault := TRUE;
+ELSIF NOT xChannelA AND NOT xChannelB THEN
+    xFault := FALSE;
+END_IF
+
+xOk := xChannelA AND xChannelB AND NOT xFault;</xhtml>
+          </ST>
+        </body>
+      </pou>
+      <pou name="FB_ResetButton" pouType="functionBlock">
+        <interface>
+          <inputVars>
+            <variable name="xContactNO">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xContactNC">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="TRUE" />
+              </initialValue>
+            </variable>
+            <variable name="lrCycle">
+              <type>
+                <LREAL />
+              </type>
+            </variable>
+          </inputVars>
+          <outputVars>
+            <variable name="xReleased">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">TRUE for one call</xhtml>
+              </documentation>
+            </variable>
+            <variable name="xFault">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+          </outputVars>
+          <localVars>
+            <variable name="lrDiscrepancy">
+              <type>
+                <LREAL />
+              </type>
+            </variable>
+            <variable name="lrPress">
+              <type>
+                <LREAL />
+              </type>
+            </variable>
+            <variable name="lrLongestPress">
+              <type>
+                <LREAL />
+              </type>
+            </variable>
+          </localVars>
+          <localVars constant="true">
+            <variable name="lrDiscrepancyMax">
+              <type>
+                <LREAL />
+              </type>
+              <initialValue>
+                <simpleValue value="0.5" />
+              </initialValue>
+            </variable>
+            <variable name="lrPressMin">
+              <type>
+                <LREAL />
+              </type>
+              <initialValue>
+                <simpleValue value="0.1" />
+              </initialValue>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">shorter is contact bounce</xhtml>
+              </documentation>
+            </variable>
+            <variable name="lrPressMax">
+              <type>
+                <LREAL />
+              </type>
+              <initialValue>
+                <simpleValue value="3.0" />
+              </initialValue>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">longer is a stuck or taped button</xhtml>
+              </documentation>
+            </variable>
+          </localVars>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">Reset button with one NO and one NC contact. Acts when the button is released, and only after a press of plausible length.</xhtml>
+          </documentation>
+        </interface>
+        <body>
+          <ST>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">IF xContactNO = xContactNC THEN
+    lrDiscrepancy := lrDiscrepancy + lrCycle;
+ELSE
+    lrDiscrepancy := 0.0;
+END_IF
+
+IF lrDiscrepancy &gt; lrDiscrepancyMax THEN
+    xFault := TRUE;
+ELSIF NOT xContactNO AND xContactNC THEN
+    xFault := FALSE;
+END_IF
+
+IF xContactNO AND NOT xContactNC THEN
+    lrPress := lrPress + lrCycle;
+    lrLongestPress := MAX(lrLongestPress, lrPress);
+ELSE
+    lrPress := 0.0;
+END_IF
+
+xReleased := FALSE;
+IF NOT xContactNO AND xContactNC THEN
+    xReleased := lrLongestPress &gt;= lrPressMin AND lrLongestPress &lt;= lrPressMax AND NOT xFault;
+    lrLongestPress := 0.0;
+END_IF</xhtml>
+          </ST>
+        </body>
+      </pou>
+      <pou name="FB_Muting" pouType="functionBlock">
+        <interface>
+          <inputVars>
+            <variable name="xSensor1">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xSensor2">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xCurtainClear">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xConveyorOn">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="lrCycle">
+              <type>
+                <LREAL />
+              </type>
+            </variable>
+          </inputVars>
+          <outputVars>
+            <variable name="xMuting">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+          </outputVars>
+          <localVars>
+            <variable name="xSensor1Old">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xSensor2Old">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xGapRunning">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xPalletSeen">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="lrGap">
+              <type>
+                <LREAL />
+              </type>
+            </variable>
+            <variable name="lrTotal">
+              <type>
+                <LREAL />
+              </type>
+            </variable>
+            <variable name="lrTail">
+              <type>
+                <LREAL />
+              </type>
+            </variable>
+          </localVars>
+          <localVars constant="true">
+            <variable name="lrGapMin">
+              <type>
+                <LREAL />
+              </type>
+              <initialValue>
+                <simpleValue value="0.2" />
+              </initialValue>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">both sensors at once is not a pallet</xhtml>
+              </documentation>
+            </variable>
+            <variable name="lrGapMax">
+              <type>
+                <LREAL />
+              </type>
+              <initialValue>
+                <simpleValue value="3.0" />
+              </initialValue>
+            </variable>
+            <variable name="lrTotalMax">
+              <type>
+                <LREAL />
+              </type>
+              <initialValue>
+                <simpleValue value="15.0" />
+              </initialValue>
+            </variable>
+            <variable name="lrTailMax">
+              <type>
+                <LREAL />
+              </type>
+              <initialValue>
+                <simpleValue value="4.0" />
+              </initialValue>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">pallet tail between sensor 1 and the light curtain</xhtml>
+              </documentation>
+            </variable>
+          </localVars>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">Exit-only muting with two sensors inside the cell.</xhtml>
+          </documentation>
+        </interface>
+        <body>
+          <ST>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">(* Time between sensor 1 and sensor 2 *)
+IF xSensor1 AND NOT xSensor1Old THEN
+    lrGap := 0.0;
+    xGapRunning := NOT xSensor2 AND xCurtainClear;
+ELSIF xGapRunning THEN
+    lrGap := lrGap + lrCycle;
+END_IF
+IF NOT xSensor1 THEN
+    xGapRunning := FALSE;
+END_IF
+
+IF NOT xMuting THEN
+    xMuting := xSensor2 AND NOT xSensor2Old AND xGapRunning AND xCurtainClear
+        AND xConveyorOn AND lrGap &gt;= lrGapMin AND lrGap &lt;= lrGapMax;
+    xPalletSeen := FALSE;
+    lrTotal := 0.0;
+    lrTail := 0.0;
+ELSE
+    xPalletSeen := xPalletSeen OR NOT xCurtainClear;
+    lrTotal := lrTotal + lrCycle;
+    IF xSensor1 THEN
+        lrTail := 0.0;
+    ELSE
+        lrTail := lrTail + lrCycle;
+    END_IF
+
+    IF (xPalletSeen AND xCurtainClear)                           (* pallet has passed *)
+        OR (NOT xPalletSeen AND NOT xSensor1 AND NOT xSensor2)   (* pallet never came *)
+        OR NOT xConveyorOn
+        OR lrTotal &gt; lrTotalMax
+        OR lrTail &gt; lrTailMax THEN
+        xMuting := FALSE;
+    END_IF
+END_IF
+
+xSensor1Old := xSensor1;
+xSensor2Old := xSensor2;</xhtml>
+          </ST>
+        </body>
+      </pou>
+      <pou name="FB_SafetyCell" pouType="functionBlock">
+        <interface>
+          <inputVars>
+            <variable name="xDoorA">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="TRUE" />
+              </initialValue>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">TRUE = closed</xhtml>
+              </documentation>
+            </variable>
+            <variable name="xDoorB">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="TRUE" />
+              </initialValue>
+            </variable>
+            <variable name="xCurtainA">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="TRUE" />
+              </initialValue>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">TRUE = clear</xhtml>
+              </documentation>
+            </variable>
+            <variable name="xCurtainB">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="TRUE" />
+              </initialValue>
+            </variable>
+            <variable name="xEstopA">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="TRUE" />
+              </initialValue>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">TRUE = released</xhtml>
+              </documentation>
+            </variable>
+            <variable name="xEstopB">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="TRUE" />
+              </initialValue>
+            </variable>
+            <variable name="xMuting1">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xMuting2">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xResetNO">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xResetNC">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="TRUE" />
+              </initialValue>
+            </variable>
+            <variable name="xStart">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xOverride">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xAutomatic">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="TRUE" />
+              </initialValue>
+            </variable>
+            <variable name="xFeedback">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="TRUE" />
+              </initialValue>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">TRUE = both contactors open</xhtml>
+              </documentation>
+            </variable>
+            <variable name="lrCycle">
+              <type>
+                <LREAL />
+              </type>
+            </variable>
+          </inputVars>
+          <outputVars>
+            <variable name="xRobotEnable">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">FALSE = protective stop</xhtml>
+              </documentation>
+            </variable>
+            <variable name="xRobotEstopOk">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">FALSE = emergency stop</xhtml>
+              </documentation>
+            </variable>
+            <variable name="xContactors">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">conveyors and dispenser</xhtml>
+              </documentation>
+            </variable>
+            <variable name="xMuting">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xFault">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+          </outputVars>
+          <localVars>
+            <variable name="fbDoor">
+              <type>
+                <derived name="FB_TwoChannel" />
+              </type>
+            </variable>
+            <variable name="fbCurtain">
+              <type>
+                <derived name="FB_TwoChannel" />
+              </type>
+            </variable>
+            <variable name="fbEstop">
+              <type>
+                <derived name="FB_TwoChannel" />
+              </type>
+            </variable>
+            <variable name="fbReset">
+              <type>
+                <derived name="FB_ResetButton" />
+              </type>
+            </variable>
+            <variable name="fbMuting">
+              <type>
+                <derived name="FB_Muting" />
+              </type>
+            </variable>
+            <variable name="xRunning">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xStartOld">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xFeedbackFault">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xSafe">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xBlocked">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xOverrideActive">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="lrFeedback">
+              <type>
+                <LREAL />
+              </type>
+            </variable>
+            <variable name="lrOverride">
+              <type>
+                <LREAL />
+              </type>
+            </variable>
+          </localVars>
+          <localVars constant="true">
+            <variable name="lrFeedbackMax">
+              <type>
+                <LREAL />
+              </type>
+              <initialValue>
+                <simpleValue value="0.3" />
+              </initialValue>
+            </variable>
+            <variable name="lrOverrideMax">
+              <type>
+                <LREAL />
+              </type>
+              <initialValue>
+                <simpleValue value="10.0" />
+              </initialValue>
+            </variable>
+          </localVars>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">Safety logic of the palletising cell, functions SF1, SF2, SF3 and SF5. SF4 is inside the robot controller. Call once per cycle. For simulation only: standard CODESYS is not a safety controller.</xhtml>
+          </documentation>
+        </interface>
+        <body>
+          <ST>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">fbDoor(xChannelA := xDoorA, xChannelB := xDoorB, lrCycle := lrCycle);
+fbEstop(xChannelA := xEstopA, xChannelB := xEstopB, lrCycle := lrCycle);
+fbCurtain(xChannelA := xCurtainA, xChannelB := xCurtainB, lrCycle := lrCycle);
+fbReset(xContactNO := xResetNO, xContactNC := xResetNC, lrCycle := lrCycle);
+fbMuting(xSensor1 := xMuting1, xSensor2 := xMuting2, xCurtainClear := fbCurtain.xOk,
+    xConveyorOn := xContactors, lrCycle := lrCycle);
+
+(* Contactor feedback, compared with the command of the previous cycle *)
+IF xFeedback = xContactors THEN
+    lrFeedback := lrFeedback + lrCycle;
+ELSE
+    lrFeedback := 0.0;
+END_IF
+IF lrFeedback &gt; lrFeedbackMax THEN
+    xFeedbackFault := TRUE;
+ELSIF xFeedback AND NOT xContactors THEN
+    xFeedbackFault := FALSE;
+END_IF
+
+xFault := fbDoor.xFault OR fbEstop.xFault OR fbCurtain.xFault OR fbReset.xFault OR xFeedbackFault;
+
+(* SF1, SF2 and SF3 switch off. SF5 needs a reset before anything is enabled again. *)
+xSafe := fbDoor.xOk AND fbEstop.xOk AND (fbCurtain.xOk OR fbMuting.xMuting) AND NOT xFault;
+IF NOT xSafe THEN
+    xRobotEnable := FALSE;
+ELSIF fbReset.xReleased AND fbCurtain.xOk AND xFeedback THEN
+    xRobotEnable := TRUE;
+END_IF
+
+(* Start is a separate action after the reset *)
+IF NOT xRobotEnable OR NOT xAutomatic THEN
+    xRunning := FALSE;
+ELSIF xStart AND NOT xStartOld AND NOT fbReset.xReleased THEN
+    xRunning := TRUE;
+END_IF
+xStartOld := xStart;
+
+(* Override moves a stranded pallet out. The robot stays stopped. *)
+IF xOverride THEN
+    lrOverride := lrOverride + lrCycle;
+ELSE
+    lrOverride := 0.0;
+END_IF
+xBlocked := NOT fbCurtain.xOk OR xMuting1 OR xMuting2;
+xOverrideActive := xOverride AND lrOverride &lt;= lrOverrideMax AND xBlocked AND fbDoor.xOk
+    AND fbEstop.xOk AND xAutomatic AND NOT xFault AND NOT xRobotEnable;
+
+xContactors := xRunning OR xOverrideActive;
+xRobotEstopOk := fbEstop.xOk;
+xMuting := fbMuting.xMuting;</xhtml>
+          </ST>
+        </body>
+      </pou>
+      <pou name="FB_CellSimulation" pouType="functionBlock">
+        <interface>
+          <inputVars>
+            <variable name="lrSeconds">
+              <type>
+                <LREAL />
+              </type>
+            </variable>
+            <variable name="xDoorA">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="TRUE" />
+              </initialValue>
+            </variable>
+            <variable name="xDoorB">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="TRUE" />
+              </initialValue>
+            </variable>
+            <variable name="xCurtainA">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="TRUE" />
+              </initialValue>
+            </variable>
+            <variable name="xCurtainB">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="TRUE" />
+              </initialValue>
+            </variable>
+            <variable name="xEstopA">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="TRUE" />
+              </initialValue>
+            </variable>
+            <variable name="xEstopB">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="TRUE" />
+              </initialValue>
+            </variable>
+            <variable name="xMuting1">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xMuting2">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xResetNO">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xResetNC">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="TRUE" />
+              </initialValue>
+            </variable>
+            <variable name="xStart">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xOverride">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xAutomatic">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="TRUE" />
+              </initialValue>
+            </variable>
+            <variable name="xWelded">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">simulates a contactor that does not open</xhtml>
+              </documentation>
+            </variable>
+          </inputVars>
+          <outputVars>
+            <variable name="xRobot">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xRobotEstopOk">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xConveyors">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xMuting">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xFault">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xStopped">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+          </outputVars>
+          <localVars>
+            <variable name="fbCell">
+              <type>
+                <derived name="FB_SafetyCell" />
+              </type>
+            </variable>
+            <variable name="xFeedback">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="TRUE" />
+              </initialValue>
+            </variable>
+            <variable name="diCycle">
+              <type>
+                <DINT />
+              </type>
+            </variable>
+            <variable name="diCycles">
+              <type>
+                <DINT />
+              </type>
+            </variable>
+          </localVars>
+          <localVars constant="true">
+            <variable name="lrStep">
+              <type>
+                <LREAL />
+              </type>
+              <initialValue>
+                <simpleValue value="0.05" />
+              </initialValue>
+            </variable>
+          </localVars>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">Runs the safety logic for a simulated time, with contactors that follow one cycle later. Inputs that are not given in a call keep their last value.</xhtml>
+          </documentation>
+        </interface>
+        <body>
+          <ST>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">diCycles := MAX(1, LREAL_TO_DINT(lrSeconds / lrStep));
+FOR diCycle := 1 TO diCycles DO
+    fbCell(xDoorA := xDoorA, xDoorB := xDoorB, xCurtainA := xCurtainA, xCurtainB := xCurtainB,
+        xEstopA := xEstopA, xEstopB := xEstopB, xMuting1 := xMuting1, xMuting2 := xMuting2,
+        xResetNO := xResetNO, xResetNC := xResetNC, xStart := xStart, xOverride := xOverride,
+        xAutomatic := xAutomatic, xFeedback := xFeedback, lrCycle := lrStep);
+    xFeedback := NOT fbCell.xContactors AND NOT xWelded;
+END_FOR
+
+xRobot := fbCell.xRobotEnable;
+xRobotEstopOk := fbCell.xRobotEstopOk;
+xConveyors := fbCell.xContactors;
+xMuting := fbCell.xMuting;
+xFault := fbCell.xFault;
+xStopped := NOT xRobot AND NOT xConveyors;</xhtml>
+          </ST>
+        </body>
+      </pou>
+      <pou name="FB_Check" pouType="functionBlock">
+        <interface>
+          <inputVars>
+            <variable name="sTest">
+              <type>
+                <string length="80" />
+              </type>
+            </variable>
+            <variable name="xPass">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+          </inputVars>
+          <outputVars>
+            <variable name="iPassed">
+              <type>
+                <INT />
+              </type>
+            </variable>
+            <variable name="iFailed">
+              <type>
+                <INT />
+              </type>
+            </variable>
+            <variable name="asFailures">
+              <type>
+                <array>
+                  <dimension lower="1" upper="10" />
+                  <baseType>
+                    <string length="80" />
+                  </baseType>
+                </array>
+              </type>
+            </variable>
+          </outputVars>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">Counts test results and keeps the first ten failures.</xhtml>
+          </documentation>
+        </interface>
+        <body>
+          <ST>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">IF xPass THEN
+    iPassed := iPassed + 1;
+ELSE
+    iFailed := iFailed + 1;
+    IF iFailed &lt;= 10 THEN
+        asFailures[iFailed] := sTest;
+    END_IF
+END_IF</xhtml>
+          </ST>
+        </body>
+      </pou>
+      <pou name="PRG_Tests" pouType="program">
+        <interface>
+          <outputVars>
+            <variable name="xDone">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xAllPassed">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="iPassed">
+              <type>
+                <INT />
+              </type>
+            </variable>
+            <variable name="iFailed">
+              <type>
+                <INT />
+              </type>
+            </variable>
+          </outputVars>
+          <localVars>
+            <variable name="aCell">
+              <type>
+                <array>
+                  <dimension lower="1" upper="34" />
+                  <baseType>
+                    <derived name="FB_CellSimulation" />
+                  </baseType>
+                </array>
+              </type>
+            </variable>
+            <variable name="fbCheck">
+              <type>
+                <derived name="FB_Check" />
+              </type>
+            </variable>
+          </localVars>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">Runs the test cases of docs/04-validation-plan.md once, in the first cycle. Every test uses its own simulated cell. Test V12 needs a real robot.</xhtml>
+          </documentation>
+        </interface>
+        <body>
+          <ST>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">IF NOT xDone THEN
+    (* V01: door opening stops everything *)
+    aCell[1](lrSeconds := 0.5);
+    aCell[1](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[1](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    aCell[1](lrSeconds := 0.05, xStart := TRUE);
+    aCell[1](lrSeconds := 0.05, xStart := FALSE);
+    fbCheck(sTest := 'V01: door opening stops everything', xPass := aCell[1].xRobot AND aCell[1].xConveyors);
+    aCell[1](lrSeconds := 0.05, xDoorA := FALSE, xDoorB := FALSE);
+    fbCheck(sTest := 'V01: door opening stops everything', xPass := aCell[1].xStopped);
+    fbCheck(sTest := 'V01: door opening stops everything', xPass := aCell[1].xRobotEstopOk);
+
+    (* V02: closing the door does not restart *)
+    aCell[2](lrSeconds := 0.5);
+    aCell[2](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[2](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    aCell[2](lrSeconds := 0.05, xStart := TRUE);
+    aCell[2](lrSeconds := 0.05, xStart := FALSE);
+    aCell[2](lrSeconds := 1.0, xDoorA := FALSE, xDoorB := FALSE);
+    aCell[2](lrSeconds := 1.0, xDoorA := TRUE, xDoorB := TRUE);
+    fbCheck(sTest := 'V02: closing the door does not restart', xPass := aCell[2].xStopped);
+
+    (* V03: one stuck door channel blocks the reset *)
+    aCell[3](lrSeconds := 0.5);
+    aCell[3](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[3](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    aCell[3](lrSeconds := 0.05, xStart := TRUE);
+    aCell[3](lrSeconds := 0.05, xStart := FALSE);
+    aCell[3](lrSeconds := 0.05, xDoorB := FALSE);
+    fbCheck(sTest := 'V03: one stuck door channel blocks the reset', xPass := aCell[3].xStopped);
+    aCell[3](lrSeconds := 1.0);
+    aCell[3](lrSeconds := 1.0, xDoorB := TRUE);
+    aCell[3](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[3](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    fbCheck(sTest := 'V03: one stuck door channel blocks the reset', xPass := aCell[3].xStopped);
+    aCell[3](lrSeconds := 1.0, xDoorA := FALSE, xDoorB := FALSE);
+    aCell[3](lrSeconds := 1.0, xDoorA := TRUE, xDoorB := TRUE);
+    aCell[3](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[3](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    fbCheck(sTest := 'V03: one stuck door channel blocks the reset', xPass := aCell[3].xRobot);
+
+    (* V03: one stuck curtain channel blocks the reset *)
+    aCell[4](lrSeconds := 0.5);
+    aCell[4](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[4](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    aCell[4](lrSeconds := 0.05, xStart := TRUE);
+    aCell[4](lrSeconds := 0.05, xStart := FALSE);
+    aCell[4](lrSeconds := 0.05, xCurtainB := FALSE);
+    fbCheck(sTest := 'V03: one stuck curtain channel blocks the reset', xPass := aCell[4].xStopped);
+    aCell[4](lrSeconds := 1.0);
+    aCell[4](lrSeconds := 1.0, xCurtainB := TRUE);
+    aCell[4](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[4](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    fbCheck(sTest := 'V03: one stuck curtain channel blocks the reset', xPass := aCell[4].xStopped);
+    aCell[4](lrSeconds := 1.0, xCurtainA := FALSE, xCurtainB := FALSE);
+    aCell[4](lrSeconds := 1.0, xCurtainA := TRUE, xCurtainB := TRUE);
+    aCell[4](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[4](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    fbCheck(sTest := 'V03: one stuck curtain channel blocks the reset', xPass := aCell[4].xRobot);
+
+    (* V03: one stuck estop channel blocks the reset *)
+    aCell[5](lrSeconds := 0.5);
+    aCell[5](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[5](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    aCell[5](lrSeconds := 0.05, xStart := TRUE);
+    aCell[5](lrSeconds := 0.05, xStart := FALSE);
+    aCell[5](lrSeconds := 0.05, xEstopB := FALSE);
+    fbCheck(sTest := 'V03: one stuck estop channel blocks the reset', xPass := aCell[5].xStopped);
+    aCell[5](lrSeconds := 1.0);
+    aCell[5](lrSeconds := 1.0, xEstopB := TRUE);
+    aCell[5](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[5](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    fbCheck(sTest := 'V03: one stuck estop channel blocks the reset', xPass := aCell[5].xStopped);
+    aCell[5](lrSeconds := 1.0, xEstopA := FALSE, xEstopB := FALSE);
+    aCell[5](lrSeconds := 1.0, xEstopA := TRUE, xEstopB := TRUE);
+    aCell[5](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[5](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    fbCheck(sTest := 'V03: one stuck estop channel blocks the reset', xPass := aCell[5].xRobot);
+
+    (* V04: person in the light curtain stops everything *)
+    aCell[6](lrSeconds := 0.5);
+    aCell[6](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[6](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    aCell[6](lrSeconds := 0.05, xStart := TRUE);
+    aCell[6](lrSeconds := 0.05, xStart := FALSE);
+    aCell[6](lrSeconds := 0.05, xCurtainA := FALSE, xCurtainB := FALSE);
+    fbCheck(sTest := 'V04: person in the light curtain stops everything', xPass := aCell[6].xStopped);
+    aCell[6](lrSeconds := 1.0, xCurtainA := TRUE, xCurtainB := TRUE);
+    fbCheck(sTest := 'V04: person in the light curtain stops everything', xPass := aCell[6].xStopped);
+
+    (* V05: pallet leaves without a stop *)
+    aCell[7](lrSeconds := 0.5);
+    aCell[7](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[7](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    aCell[7](lrSeconds := 0.05, xStart := TRUE);
+    aCell[7](lrSeconds := 0.05, xStart := FALSE);
+    aCell[7](lrSeconds := 1.0, xMuting1 := TRUE);
+    fbCheck(sTest := 'V05: pallet leaves without a stop', xPass := NOT aCell[7].xMuting);
+    aCell[7](lrSeconds := 0.5, xMuting2 := TRUE);
+    fbCheck(sTest := 'V05: pallet leaves without a stop', xPass := aCell[7].xMuting);
+    aCell[7](lrSeconds := 5.0, xCurtainA := FALSE, xCurtainB := FALSE);
+    fbCheck(sTest := 'V05: pallet leaves without a stop', xPass := aCell[7].xRobot AND aCell[7].xConveyors);
+    aCell[7](lrSeconds := 1.0, xMuting1 := FALSE);
+    aCell[7](lrSeconds := 1.0, xMuting2 := FALSE);
+    fbCheck(sTest := 'V05: pallet leaves without a stop', xPass := aCell[7].xRobot AND aCell[7].xConveyors);
+    aCell[7](lrSeconds := 0.05, xCurtainA := TRUE, xCurtainB := TRUE);
+    fbCheck(sTest := 'V05: pallet leaves without a stop', xPass := NOT aCell[7].xMuting);
+    fbCheck(sTest := 'V05: pallet leaves without a stop', xPass := aCell[7].xRobot AND aCell[7].xConveyors);
+
+    (* V06: person behind the pallet is detected *)
+    aCell[8](lrSeconds := 0.5);
+    aCell[8](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[8](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    aCell[8](lrSeconds := 0.05, xStart := TRUE);
+    aCell[8](lrSeconds := 0.05, xStart := FALSE);
+    aCell[8](lrSeconds := 1.0, xMuting1 := TRUE);
+    aCell[8](lrSeconds := 0.5, xMuting2 := TRUE);
+    aCell[8](lrSeconds := 5.0, xCurtainA := FALSE, xCurtainB := FALSE);
+    aCell[8](lrSeconds := 0.5, xMuting1 := FALSE, xMuting2 := FALSE);
+    aCell[8](lrSeconds := 0.1, xCurtainA := TRUE, xCurtainB := TRUE);
+    fbCheck(sTest := 'V06: person behind the pallet is detected', xPass := aCell[8].xRobot AND aCell[8].xConveyors);
+    aCell[8](lrSeconds := 0.05, xCurtainA := FALSE, xCurtainB := FALSE);
+    fbCheck(sTest := 'V06: person behind the pallet is detected', xPass := aCell[8].xStopped);
+
+    (* V07: both muting sensors at once *)
+    aCell[9](lrSeconds := 0.5);
+    aCell[9](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[9](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    aCell[9](lrSeconds := 0.05, xStart := TRUE);
+    aCell[9](lrSeconds := 0.05, xStart := FALSE);
+    aCell[9](lrSeconds := 1.0, xMuting1 := TRUE, xMuting2 := TRUE);
+    fbCheck(sTest := 'V07: both muting sensors at once', xPass := NOT aCell[9].xMuting);
+    aCell[9](lrSeconds := 0.05, xCurtainA := FALSE, xCurtainB := FALSE);
+    fbCheck(sTest := 'V07: both muting sensors at once', xPass := aCell[9].xStopped);
+
+    (* V07: muting sensors in reverse order *)
+    aCell[10](lrSeconds := 0.5);
+    aCell[10](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[10](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    aCell[10](lrSeconds := 0.05, xStart := TRUE);
+    aCell[10](lrSeconds := 0.05, xStart := FALSE);
+    aCell[10](lrSeconds := 1.0, xMuting2 := TRUE);
+    aCell[10](lrSeconds := 1.0, xMuting1 := TRUE);
+    fbCheck(sTest := 'V07: muting sensors in reverse order', xPass := NOT aCell[10].xMuting);
+    aCell[10](lrSeconds := 0.05, xCurtainA := FALSE, xCurtainB := FALSE);
+    fbCheck(sTest := 'V07: muting sensors in reverse order', xPass := aCell[10].xStopped);
+
+    (* V07: one muting sensor only *)
+    aCell[11](lrSeconds := 0.5);
+    aCell[11](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[11](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    aCell[11](lrSeconds := 0.05, xStart := TRUE);
+    aCell[11](lrSeconds := 0.05, xStart := FALSE);
+    aCell[11](lrSeconds := 1.0, xMuting1 := TRUE);
+    aCell[11](lrSeconds := 0.05, xCurtainA := FALSE, xCurtainB := FALSE);
+    fbCheck(sTest := 'V07: one muting sensor only', xPass := aCell[11].xStopped);
+
+    (* V07: muting sequence too slow *)
+    aCell[12](lrSeconds := 0.5);
+    aCell[12](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[12](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    aCell[12](lrSeconds := 0.05, xStart := TRUE);
+    aCell[12](lrSeconds := 0.05, xStart := FALSE);
+    aCell[12](lrSeconds := 3.5, xMuting1 := TRUE);
+    aCell[12](lrSeconds := 0.5, xMuting2 := TRUE);
+    fbCheck(sTest := 'V07: muting sequence too slow', xPass := NOT aCell[12].xMuting);
+
+    (* V08: muting sensor stuck on *)
+    aCell[13](lrSeconds := 0.5);
+    aCell[13](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[13](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    aCell[13](lrSeconds := 0.05, xStart := TRUE);
+    aCell[13](lrSeconds := 0.05, xStart := FALSE);
+    aCell[13](lrSeconds := 20.0, xMuting1 := TRUE);
+    aCell[13](lrSeconds := 1.0, xMuting2 := TRUE);
+    fbCheck(sTest := 'V08: muting sensor stuck on', xPass := NOT aCell[13].xMuting);
+    aCell[13](lrSeconds := 0.05, xCurtainA := FALSE, xCurtainB := FALSE);
+    fbCheck(sTest := 'V08: muting sensor stuck on', xPass := aCell[13].xStopped);
+
+    (* V09: muting ends after 15 s *)
+    aCell[14](lrSeconds := 0.5);
+    aCell[14](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[14](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    aCell[14](lrSeconds := 0.05, xStart := TRUE);
+    aCell[14](lrSeconds := 0.05, xStart := FALSE);
+    aCell[14](lrSeconds := 1.0, xMuting1 := TRUE);
+    aCell[14](lrSeconds := 1.0, xMuting2 := TRUE);
+    aCell[14](lrSeconds := 12.0, xCurtainA := FALSE, xCurtainB := FALSE);
+    fbCheck(sTest := 'V09: muting ends after 15 s', xPass := aCell[14].xRobot AND aCell[14].xConveyors);
+    aCell[14](lrSeconds := 4.0);
+    fbCheck(sTest := 'V09: muting ends after 15 s', xPass := aCell[14].xStopped);
+
+    (* V09: muting ends when the tail takes too long *)
+    aCell[15](lrSeconds := 0.5);
+    aCell[15](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[15](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    aCell[15](lrSeconds := 0.05, xStart := TRUE);
+    aCell[15](lrSeconds := 0.05, xStart := FALSE);
+    aCell[15](lrSeconds := 1.0, xMuting1 := TRUE);
+    aCell[15](lrSeconds := 1.0, xMuting2 := TRUE);
+    aCell[15](lrSeconds := 1.0, xCurtainA := FALSE, xCurtainB := FALSE);
+    aCell[15](lrSeconds := 3.5, xMuting1 := FALSE);
+    fbCheck(sTest := 'V09: muting ends when the tail takes too long', xPass := aCell[15].xRobot AND aCell[15].xConveyors);
+    aCell[15](lrSeconds := 1.0);
+    fbCheck(sTest := 'V09: muting ends when the tail takes too long', xPass := aCell[15].xStopped);
+
+    (* V10: emergency stop stops everything *)
+    aCell[16](lrSeconds := 0.5);
+    aCell[16](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[16](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    aCell[16](lrSeconds := 0.05, xStart := TRUE);
+    aCell[16](lrSeconds := 0.05, xStart := FALSE);
+    aCell[16](lrSeconds := 0.05, xEstopA := FALSE, xEstopB := FALSE);
+    fbCheck(sTest := 'V10: emergency stop stops everything', xPass := aCell[16].xStopped);
+    fbCheck(sTest := 'V10: emergency stop stops everything', xPass := NOT aCell[16].xRobotEstopOk);
+    aCell[16](lrSeconds := 1.0, xEstopA := TRUE, xEstopB := TRUE);
+    fbCheck(sTest := 'V10: emergency stop stops everything', xPass := aCell[16].xStopped);
+
+    (* V11: emergency stop works during muting *)
+    aCell[17](lrSeconds := 0.5);
+    aCell[17](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[17](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    aCell[17](lrSeconds := 0.05, xStart := TRUE);
+    aCell[17](lrSeconds := 0.05, xStart := FALSE);
+    aCell[17](lrSeconds := 1.0, xMuting1 := TRUE);
+    aCell[17](lrSeconds := 1.0, xMuting2 := TRUE);
+    aCell[17](lrSeconds := 1.0, xCurtainA := FALSE, xCurtainB := FALSE);
+    fbCheck(sTest := 'V11: emergency stop works during muting', xPass := aCell[17].xRobot AND aCell[17].xConveyors);
+    aCell[17](lrSeconds := 0.05, xEstopA := FALSE, xEstopB := FALSE);
+    fbCheck(sTest := 'V11: emergency stop works during muting', xPass := aCell[17].xStopped);
+
+    (* V13: manual mode keeps conveyors stopped *)
+    aCell[18](lrSeconds := 0.5);
+    aCell[18](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[18](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    aCell[18](lrSeconds := 0.05, xStart := TRUE);
+    aCell[18](lrSeconds := 0.05, xStart := FALSE);
+    aCell[18](lrSeconds := 0.05, xAutomatic := FALSE);
+    fbCheck(sTest := 'V13: manual mode keeps conveyors stopped', xPass := NOT aCell[18].xConveyors);
+    aCell[18](lrSeconds := 0.05, xStart := TRUE);
+    aCell[18](lrSeconds := 0.05, xStart := FALSE);
+    fbCheck(sTest := 'V13: manual mode keeps conveyors stopped', xPass := NOT aCell[18].xConveyors);
+    aCell[18](lrSeconds := 1.0, xAutomatic := TRUE);
+    fbCheck(sTest := 'V13: manual mode keeps conveyors stopped', xPass := NOT aCell[18].xConveyors);
+
+    (* V14: reset acts on release and does not start *)
+    aCell[19](lrSeconds := 0.5);
+    aCell[19](lrSeconds := 1.0, xResetNO := TRUE, xResetNC := FALSE);
+    fbCheck(sTest := 'V14: reset acts on release and does not start', xPass := aCell[19].xStopped);
+    aCell[19](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    fbCheck(sTest := 'V14: reset acts on release and does not start', xPass := aCell[19].xRobot AND NOT aCell[19].xConveyors);
+
+    (* V15: bounce is not a reset *)
+    aCell[20](lrSeconds := 0.5);
+    aCell[20](lrSeconds := 0.05, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[20](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    fbCheck(sTest := 'V15: bounce is not a reset', xPass := aCell[20].xStopped);
+
+    (* V15: stuck reset button is ignored *)
+    aCell[21](lrSeconds := 0.5);
+    aCell[21](lrSeconds := 5.0, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[21](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    fbCheck(sTest := 'V15: stuck reset button is ignored', xPass := aCell[21].xStopped);
+
+    (* V15: single reset contact is ignored *)
+    aCell[22](lrSeconds := 0.5);
+    aCell[22](lrSeconds := 1.0, xResetNO := TRUE, xResetNC := TRUE);
+    aCell[22](lrSeconds := 1.0, xResetNO := FALSE, xResetNC := TRUE);
+    fbCheck(sTest := 'V15: single reset contact is ignored', xPass := aCell[22].xStopped);
+
+    (* V16: reset refused with door open *)
+    aCell[23](lrSeconds := 0.5);
+    aCell[23](lrSeconds := 1.0, xDoorA := FALSE, xDoorB := FALSE);
+    aCell[23](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[23](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    fbCheck(sTest := 'V16: reset refused with door open', xPass := aCell[23].xStopped);
+    aCell[23](lrSeconds := 1.0, xDoorA := TRUE, xDoorB := TRUE);
+    fbCheck(sTest := 'V16: reset refused with door open', xPass := aCell[23].xStopped);
+
+    (* V16: reset refused with curtain open *)
+    aCell[24](lrSeconds := 0.5);
+    aCell[24](lrSeconds := 1.0, xCurtainA := FALSE, xCurtainB := FALSE);
+    aCell[24](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[24](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    fbCheck(sTest := 'V16: reset refused with curtain open', xPass := aCell[24].xStopped);
+    aCell[24](lrSeconds := 1.0, xCurtainA := TRUE, xCurtainB := TRUE);
+    fbCheck(sTest := 'V16: reset refused with curtain open', xPass := aCell[24].xStopped);
+
+    (* V16: reset refused with estop open *)
+    aCell[25](lrSeconds := 0.5);
+    aCell[25](lrSeconds := 1.0, xEstopA := FALSE, xEstopB := FALSE);
+    aCell[25](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[25](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    fbCheck(sTest := 'V16: reset refused with estop open', xPass := aCell[25].xStopped);
+    aCell[25](lrSeconds := 1.0, xEstopA := TRUE, xEstopB := TRUE);
+    fbCheck(sTest := 'V16: reset refused with estop open', xPass := aCell[25].xStopped);
+
+    (* V17: start held during reset *)
+    aCell[26](lrSeconds := 0.5);
+    aCell[26](lrSeconds := 0.5, xStart := TRUE);
+    aCell[26](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[26](lrSeconds := 1.0, xResetNO := FALSE, xResetNC := TRUE);
+    fbCheck(sTest := 'V17: start held during reset', xPass := NOT aCell[26].xConveyors);
+
+    (* V17: start pressed as reset is released *)
+    aCell[27](lrSeconds := 0.5);
+    aCell[27](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[27](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE, xStart := TRUE);
+    aCell[27](lrSeconds := 1.0);
+    fbCheck(sTest := 'V17: start pressed as reset is released', xPass := NOT aCell[27].xConveyors);
+
+    (* V18: welded contactor blocks the restart *)
+    aCell[28](lrSeconds := 0.5);
+    aCell[28](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[28](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    aCell[28](lrSeconds := 0.05, xStart := TRUE);
+    aCell[28](lrSeconds := 0.05, xStart := FALSE);
+    aCell[28](lrSeconds := 1.0, xDoorA := FALSE, xDoorB := FALSE, xWelded := TRUE);
+    aCell[28](lrSeconds := 1.0, xDoorA := TRUE, xDoorB := TRUE);
+    aCell[28](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[28](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    fbCheck(sTest := 'V18: welded contactor blocks the restart', xPass := aCell[28].xStopped);
+    aCell[28](lrSeconds := 1.0, xWelded := FALSE);
+    aCell[28](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[28](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    fbCheck(sTest := 'V18: welded contactor blocks the restart', xPass := aCell[28].xRobot);
+
+    (* V18: quick reset with a welded contactor *)
+    aCell[29](lrSeconds := 0.5);
+    aCell[29](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[29](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    aCell[29](lrSeconds := 0.05, xStart := TRUE);
+    aCell[29](lrSeconds := 0.05, xStart := FALSE);
+    aCell[29](lrSeconds := 0.05, xDoorA := FALSE, xDoorB := FALSE, xWelded := TRUE);
+    aCell[29](lrSeconds := 0.05, xDoorA := TRUE, xDoorB := TRUE);
+    aCell[29](lrSeconds := 0.1, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[29](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    fbCheck(sTest := 'V18: quick reset with a welded contactor', xPass := aCell[29].xStopped AND NOT aCell[29].xFault);
+
+    (* V19: override moves only the conveyors *)
+    aCell[30](lrSeconds := 0.5);
+    aCell[30](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[30](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    aCell[30](lrSeconds := 0.05, xStart := TRUE);
+    aCell[30](lrSeconds := 0.05, xStart := FALSE);
+    aCell[30](lrSeconds := 1.0, xMuting1 := TRUE, xMuting2 := TRUE, xCurtainA := FALSE, xCurtainB := FALSE);
+    fbCheck(sTest := 'V19: override moves only the conveyors', xPass := aCell[30].xStopped);
+    aCell[30](lrSeconds := 1.0, xOverride := TRUE);
+    fbCheck(sTest := 'V19: override moves only the conveyors', xPass := aCell[30].xConveyors AND NOT aCell[30].xRobot);
+    aCell[30](lrSeconds := 0.05, xOverride := FALSE);
+    fbCheck(sTest := 'V19: override moves only the conveyors', xPass := NOT aCell[30].xConveyors);
+    aCell[30](lrSeconds := 11.0, xOverride := TRUE);
+    fbCheck(sTest := 'V19: override moves only the conveyors', xPass := NOT aCell[30].xConveyors);
+
+    (* V20: door stops the override *)
+    aCell[31](lrSeconds := 0.5);
+    aCell[31](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[31](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    aCell[31](lrSeconds := 0.05, xStart := TRUE);
+    aCell[31](lrSeconds := 0.05, xStart := FALSE);
+    aCell[31](lrSeconds := 1.0, xMuting1 := TRUE, xCurtainA := FALSE, xCurtainB := FALSE);
+    aCell[31](lrSeconds := 1.0, xOverride := TRUE);
+    fbCheck(sTest := 'V20: door stops the override', xPass := aCell[31].xConveyors);
+    aCell[31](lrSeconds := 0.05, xDoorA := FALSE, xDoorB := FALSE);
+    fbCheck(sTest := 'V20: door stops the override', xPass := NOT aCell[31].xConveyors);
+
+    (* V20: estop stops the override *)
+    aCell[32](lrSeconds := 0.5);
+    aCell[32](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[32](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    aCell[32](lrSeconds := 0.05, xStart := TRUE);
+    aCell[32](lrSeconds := 0.05, xStart := FALSE);
+    aCell[32](lrSeconds := 1.0, xMuting1 := TRUE, xCurtainA := FALSE, xCurtainB := FALSE);
+    aCell[32](lrSeconds := 1.0, xOverride := TRUE);
+    fbCheck(sTest := 'V20: estop stops the override', xPass := aCell[32].xConveyors);
+    aCell[32](lrSeconds := 0.05, xEstopA := FALSE, xEstopB := FALSE);
+    fbCheck(sTest := 'V20: estop stops the override', xPass := NOT aCell[32].xConveyors);
+
+    (* V20: override refused with a welded contactor *)
+    aCell[33](lrSeconds := 0.5);
+    aCell[33](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[33](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    aCell[33](lrSeconds := 0.05, xStart := TRUE);
+    aCell[33](lrSeconds := 0.05, xStart := FALSE);
+    aCell[33](lrSeconds := 1.0, xMuting1 := TRUE, xCurtainA := FALSE, xCurtainB := FALSE, xWelded := TRUE);
+    aCell[33](lrSeconds := 1.0, xOverride := TRUE);
+    fbCheck(sTest := 'V20: override refused with a welded contactor', xPass := NOT aCell[33].xConveyors);
+
+    (* V07: muting sensors 0.1 s apart *)
+    aCell[34](lrSeconds := 0.5);
+    aCell[34](lrSeconds := 0.5, xResetNO := TRUE, xResetNC := FALSE);
+    aCell[34](lrSeconds := 0.05, xResetNO := FALSE, xResetNC := TRUE);
+    aCell[34](lrSeconds := 0.05, xStart := TRUE);
+    aCell[34](lrSeconds := 0.05, xStart := FALSE);
+    aCell[34](lrSeconds := 0.1, xMuting1 := TRUE);
+    aCell[34](lrSeconds := 0.05, xMuting2 := TRUE);
+    fbCheck(sTest := 'V07: muting sensors 0.1 s apart', xPass := aCell[34].xConveyors AND NOT aCell[34].xMuting);
+
+    iPassed := fbCheck.iPassed;
+    iFailed := fbCheck.iFailed;
+    xAllPassed := (iFailed = 0);
+    xDone := TRUE;
+END_IF</xhtml>
+          </ST>
+        </body>
+      </pou>
+      <pou name="PLC_PRG" pouType="program">
+        <interface>
+          <localVars>
+            <variable name="xDoorClosed">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="TRUE" />
+              </initialValue>
+            </variable>
+            <variable name="xCurtainClear">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="TRUE" />
+              </initialValue>
+            </variable>
+            <variable name="xEstopReleased">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="TRUE" />
+              </initialValue>
+            </variable>
+            <variable name="xMutingSensor1">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xMutingSensor2">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xResetButton">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xStartButton">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xOverrideButton">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xAutomatic">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="TRUE" />
+              </initialValue>
+            </variable>
+            <variable name="xContactorWelded">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xRobotEnable">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xConveyors">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="fbCell">
+              <type>
+                <derived name="FB_SafetyCell" />
+              </type>
+            </variable>
+            <variable name="xFeedback">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="TRUE" />
+              </initialValue>
+            </variable>
+            <variable name="tNow">
+              <type>
+                <TIME />
+              </type>
+            </variable>
+            <variable name="tLast">
+              <type>
+                <TIME />
+              </type>
+            </variable>
+            <variable name="xFirstCycleDone">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="lrCycle">
+              <type>
+                <LREAL />
+              </type>
+            </variable>
+          </localVars>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">Interactive cell. Write the inputs online and watch the outputs.</xhtml>
+          </documentation>
+        </interface>
+        <body>
+          <ST>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">PRG_Tests();
+
+tNow := TIME();
+IF xFirstCycleDone THEN
+    lrCycle := TIME_TO_LREAL(tNow - tLast) / 1000.0;
+END_IF
+tLast := tNow;
+xFirstCycleDone := TRUE;
+
+fbCell(xDoorA := xDoorClosed, xDoorB := xDoorClosed,
+    xCurtainA := xCurtainClear, xCurtainB := xCurtainClear,
+    xEstopA := xEstopReleased, xEstopB := xEstopReleased,
+    xMuting1 := xMutingSensor1, xMuting2 := xMutingSensor2,
+    xResetNO := xResetButton, xResetNC := NOT xResetButton,
+    xStart := xStartButton, xOverride := xOverrideButton,
+    xAutomatic := xAutomatic, xFeedback := xFeedback, lrCycle := lrCycle);
+xFeedback := NOT fbCell.xContactors AND NOT xContactorWelded;
+
+xRobotEnable := fbCell.xRobotEnable;
+xConveyors := fbCell.xContactors;</xhtml>
+          </ST>
+        </body>
+      </pou>
+    </pous>
+  </types>
+  <instances>
+    <configurations />
+  </instances>
+</project>

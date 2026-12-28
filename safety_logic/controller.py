@@ -122,8 +122,8 @@ class Controller:
         elif i.feedback != self._contactors and not self._contactors:
             self.faults.discard("feedback")
 
+        released = self._reset_released(i.reset, dt)   # may add a fault, so before "safe"
         safe = door and estop and (curtain or self.muting) and not self.faults
-        released = self._reset_released(i.reset, dt)
         if not safe:
             self.ready = False
         elif released and curtain and i.feedback and not self.ready:

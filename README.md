@@ -21,6 +21,7 @@ A worked example of functional safety for a robot palletising cell, from risk as
 3. [Performance level calculation](docs/03-pl-calculation.md)
 4. [Validation plan](docs/04-validation-plan.md)
 5. [Entering the project in SISTEMA](docs/05-sistema-guide.md)
+6. [Safety logic in CODESYS](docs/06-codesys-simulation.md)
 
 ## What the work showed
 
@@ -42,11 +43,13 @@ python -m pytest
 | --- | --- |
 | `plcalc` | MTTFD, DC, PFH and PL calculation, with the data of this cell |
 | `safety_logic` | Reference model of the logic, one scan at a time |
-| `tests` | Checks against published values, and the logic cases of the validation plan |
+| `codesys` | The same logic in Structured Text, with an import file for CODESYS |
+| `tools` | Builds the import file and runs the Structured Text in Python |
+| `tests` | Checks against published values, the logic cases of the validation plan, and a comparison of both versions of the logic |
 
 ## Limits
 
 - This is a study project, not a conformity assessment. Do not use it to release a machine.
 - ISO 10218-2:2025 and EN 415-4:2025 apply to a cell like this. Their full text was not available, so the PLr values still need to be checked against them.
-- The logic model checks the specification. It is not PLC code.
+- The logic model and the CODESYS program are simulations. Neither runs on a certified safety controller.
 - In the EU, [Regulation 2023/1230](https://osha.europa.eu/en/legislation/directive/regulation-20231230eu-machinery) replaces the Machinery Directive from 20 January 2027.
