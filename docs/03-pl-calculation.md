@@ -2,7 +2,7 @@
 
 Every safety function reaches its required PL d. The robot controller sets the limit: it accounts for at least 74% of the PFH in every robot stop, and its declared PL d caps the result.
 
-These values come from the Python tool in this repository. **They have not been checked in SISTEMA yet.** [Section 5](05-sistema-guide.md) lists what to enter there.
+These values come from the Python tool in this repository. SISTEMA 3.0.5 gives the same PL for every function, and a PFH within 4% ([Section 5](05-sistema-guide.md)).
 
 ## Results
 

@@ -2,7 +2,7 @@
 
 A worked example of functional safety for a robot palletising cell, from risk assessment to validation plan. It covers five safety functions, calculates their performance levels with real component data, and tests the safety logic in Python and in CODESYS simulation.
 
-**Result:** all five safety functions reach the required PL d in the calculation. The cell is fictional: it has not been built, and the result has not been checked in SISTEMA yet.
+**Result:** all five safety functions reach the required PL d, calculated in Python and confirmed in SISTEMA 3.0.5. The cell is fictional and has not been built, so the checks that need real hardware are still open.
 
 ![Plan view of the cell](docs/layout.svg)
 
@@ -20,7 +20,7 @@ A worked example of functional safety for a robot palletising cell, from risk as
 2. [Safety requirements specification](docs/02-safety-requirements.md)
 3. [Performance level calculation](docs/03-pl-calculation.md)
 4. [Validation plan](docs/04-validation-plan.md)
-5. [Entering the project in SISTEMA](docs/05-sistema-guide.md)
+5. [Check in SISTEMA](docs/05-sistema-guide.md)
 6. [Safety logic in CODESYS](docs/06-codesys-simulation.md)
 
 ## What the work showed
@@ -44,6 +44,7 @@ python -m pytest
 | `plcalc` | MTTFD, DC, PFH and PL calculation, with the data of this cell |
 | `safety_logic` | Reference model of the logic, one scan at a time |
 | `codesys` | The same logic in Structured Text, with an import file for CODESYS |
+| `sistema` | SISTEMA project file and report |
 | `tools` | Builds the import file and runs the Structured Text in Python |
 | `tests` | Checks against published values, the logic cases of the validation plan, and a comparison of both versions of the logic |
 

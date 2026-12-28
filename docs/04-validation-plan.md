@@ -10,7 +10,7 @@ ISO 13849-1:2023 [moved the validation requirements](https://publikationen.dguv.
 | --- | --- | --- | --- |
 | A1 | Specification covers every hazard assigned to a safety function | [Section 1](01-risk-assessment.md), [Section 2](02-safety-requirements.md) | Needs independent review |
 | A2 | PL of each function is at least PLr | [Section 3](03-pl-calculation.md) | Passes in the Python tool |
-| A3 | Same result in SISTEMA | [Section 5](05-sistema-guide.md) | Open |
+| A3 | Same result in SISTEMA | [Section 5](05-sistema-guide.md) | PL and PFH agree; EMI, category and PL confirmations open |
 | A4 | PLr agrees with ISO 10218-2:2025 Annex C and EN 415-4:2025 | Standards text | Open |
 | A5 | CCF points confirmed on drawings and installation | Electrical drawings | Open |
 | A6 | PLC program reviewed against Section 2 | Program printout and signature | Open |
