@@ -57,18 +57,18 @@ ELSIF iStep = 2 THEN
     sTitle := 'SF5  Manual reset';
     sCaption := 'The operator checks that the cell is empty and presses reset.';
     iFunction := 5;
-    xReset := TRUE;
-    xNext := lrTime >= 0.7;
+    xReset := lrTime >= 1.8;
+    xNext := lrTime >= 2.5;
 ELSIF iStep = 3 THEN
     sTitle := 'SF5  Manual reset';
     sCaption := 'Reset enables the robot, but nothing moves yet.';
     iFunction := 5;
-    xNext := lrTime >= 2.0;
+    xNext := lrTime >= 2.5;
 ELSIF iStep = 4 THEN
     sTitle := 'Start';
     sCaption := 'Start is a separate command.';
-    xStart := TRUE;
-    xNext := lrTime >= 0.3;
+    xStart := lrTime >= 2.2;
+    xNext := lrTime >= 2.5;
 ELSIF iStep = 5 THEN
     sTitle := 'Production';
     sCaption := 'The robot stacks cartons on the pallet.';
@@ -82,7 +82,7 @@ ELSIF iStep = 7 THEN
     sTitle := 'Production';
     sCaption := 'A jam. The operator walks to the guard door.';
     iFunction := 1;
-    xToDoor := TRUE;
+    xToDoor := lrTime >= 2.0;
     xNext := xDoorOpen;
 ELSIF iStep = 8 THEN
     sTitle := 'SF1  Guard door';
@@ -94,18 +94,18 @@ ELSIF iStep = 9 THEN
     sTitle := 'SF1  Guard door';
     sCaption := 'Closing the door does not restart the cell.';
     iFunction := 1;
-    xNext := lrTime >= 2.0;
+    xNext := lrTime >= 2.5;
 ELSIF iStep = 10 THEN
     sTitle := 'SF5  Manual reset';
     sCaption := 'Reset, then start.';
     iFunction := 5;
-    xReset := TRUE;
-    xNext := lrTime >= 0.7;
+    xReset := lrTime >= 0.6;
+    xNext := lrTime >= 1.3;
 ELSIF iStep = 11 THEN
     sTitle := 'SF5  Manual reset';
     sCaption := 'Reset, then start.';
     iFunction := 5;
-    xNext := lrTime >= 0.4;
+    xNext := lrTime >= 0.9;
 ELSIF iStep = 12 THEN
     sTitle := 'SF5  Manual reset';
     sCaption := 'Reset, then start.';
@@ -133,13 +133,13 @@ ELSIF iStep = 16 THEN
     sTitle := 'SF5  Manual reset';
     sCaption := 'Reset, then start.';
     iFunction := 5;
-    xReset := TRUE;
-    xNext := lrTime >= 0.7;
+    xReset := lrTime >= 0.6;
+    xNext := lrTime >= 1.3;
 ELSIF iStep = 17 THEN
     sTitle := 'SF5  Manual reset';
     sCaption := 'Reset, then start.';
     iFunction := 5;
-    xNext := lrTime >= 0.4;
+    xNext := lrTime >= 0.9;
 ELSIF iStep = 18 THEN
     sTitle := 'SF5  Manual reset';
     sCaption := 'Reset, then start.';
@@ -149,7 +149,7 @@ ELSIF iStep = 18 THEN
 ELSIF iStep = 19 THEN
     sTitle := 'Production';
     sCaption := 'The cell is running again.';
-    xNext := lrTime >= 1.5;
+    xNext := lrTime >= 2.5;
 ELSIF iStep = 20 THEN
     sTitle := 'SF3  Emergency stop';
     sCaption := 'The emergency stop overrides every other function.';
@@ -160,18 +160,18 @@ ELSIF iStep = 21 THEN
     sTitle := 'SF3  Emergency stop';
     sCaption := 'Releasing the button does not restart the cell.';
     iFunction := 3;
-    xNext := lrTime >= 1.8;
+    xNext := lrTime >= 2.5;
 ELSIF iStep = 22 THEN
     sTitle := 'SF5  Manual reset';
     sCaption := 'Reset, then start.';
     iFunction := 5;
-    xReset := TRUE;
-    xNext := lrTime >= 0.7;
+    xReset := lrTime >= 0.6;
+    xNext := lrTime >= 1.3;
 ELSIF iStep = 23 THEN
     sTitle := 'SF5  Manual reset';
     sCaption := 'Reset, then start.';
     iFunction := 5;
-    xNext := lrTime >= 0.4;
+    xNext := lrTime >= 0.9;
 ELSIF iStep = 24 THEN
     sTitle := 'SF5  Manual reset';
     sCaption := 'Reset, then start.';
@@ -183,7 +183,7 @@ ELSIF iStep = 25 THEN
     sCaption := 'Now one of the two conveyor contactors is welded.';
     iFunction := 5;
     xWelded := TRUE;
-    xNext := lrTime >= 1.5;
+    xNext := lrTime >= 2.1;
 ELSIF iStep = 26 THEN
     sTitle := 'Fault test';
     sCaption := 'Now one of the two conveyor contactors is welded.';
@@ -203,7 +203,7 @@ ELSIF iStep = 28 THEN
     sCaption := 'The contactor feedback shows the fault.';
     iFunction := 5;
     xWelded := TRUE;
-    xNext := lrTime >= 1.6;
+    xNext := lrTime >= 2.5;
 ELSIF iStep = 29 THEN
     sTitle := 'Fault test';
     sCaption := 'Reset is refused until the contactor is replaced.';
@@ -221,18 +221,18 @@ ELSIF iStep = 31 THEN
     sTitle := 'Repair';
     sCaption := 'New contactor, correct feedback.';
     iFunction := 5;
-    xNext := lrTime >= 1.2;
+    xNext := lrTime >= 2.5;
 ELSIF iStep = 32 THEN
     sTitle := 'SF5  Manual reset';
     sCaption := 'Reset, then start.';
     iFunction := 5;
-    xReset := TRUE;
-    xNext := lrTime >= 0.7;
+    xReset := lrTime >= 0.6;
+    xNext := lrTime >= 1.3;
 ELSIF iStep = 33 THEN
     sTitle := 'SF5  Manual reset';
     sCaption := 'Reset, then start.';
     iFunction := 5;
-    xNext := lrTime >= 0.4;
+    xNext := lrTime >= 0.9;
 ELSIF iStep = 34 THEN
     sTitle := 'SF5  Manual reset';
     sCaption := 'Reset, then start.';

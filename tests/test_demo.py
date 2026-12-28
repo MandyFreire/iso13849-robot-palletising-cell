@@ -1,5 +1,6 @@
 """The automatic demonstration and the screen that shows it."""
 
+import itertools
 import json
 import re
 
@@ -47,6 +48,12 @@ def test_captions_are_true(recording, caption, robot, conveyors, fault):
     assert states, "caption not shown"
     for state in states[2:]:             # the first scans still show the change itself
         assert (state["robot"], state["conveyors"], state["fault"]) == (robot, conveyors, fault)
+
+
+def test_every_caption_can_be_read(recording):
+    shown = [(text, len(list(scans))) for text, scans in
+             itertools.groupby(text for _, text, _ in recording)]
+    assert {text: scans * 0.02 for text, scans in shown if scans * 0.02 < 2.45} == {}
 
 
 def test_a_pallet_leaves_under_muting(recording):
