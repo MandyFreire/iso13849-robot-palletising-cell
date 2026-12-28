@@ -29,6 +29,8 @@ def label(x, y, w, text, size=14, color=QUIET, **options):
 
 def build():
     elements.clear()
+    # Robot reach, behind everything else
+    add("ellipse", 350, 180, 260, 260, frame=LINE, frame_width=1)
     # Header
     label(24, 14, 620, "Robot palletising cell", 24, TEXT, bold=True)
     for text, fill, hidden in (("RUNNING", GREEN, "fbView.xNotRunning"),
@@ -66,14 +68,13 @@ def build():
     for x, name in ((537, "xSensor1"), (587, "xSensor2")):
         add("rectangle", x, 382, 6, 10, fill=LINE, alarm=name, alarm_fill=AMBER)
         add("rectangle", x, 472, 6, 10, fill=LINE, alarm=name, alarm_fill=AMBER)
-    label(510, 356, 110, "Muting sensors", 13, align="center")
+    label(510, 484, 110, "Muting sensors", 13, align="center")
     for fill, hidden in ((GREEN, "fbView.xNoBeam"), (AMBER, "fbView.xNoMuting"),
                          (RED, "fbView.xNoInterruption")):
         add("rectangle", 634, 386, 8, 92, fill=fill, hidden=hidden)
     label(650, 362, 110, "Light curtain", 13)
 
     # Robot
-    add("ellipse", 350, 180, 260, 260, frame=LINE, frame_width=1)
     add("rectangle", 480, 302, 130, 16, fill="#F28C38", rotate="fbProcess.lrArmAngle",
         center=[480, 310])
     add("ellipse", 452, 282, 56, 56, fill="#F28C38", frame="#0B141B", frame_width=2,

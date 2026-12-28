@@ -7,6 +7,16 @@
  "elements": [
   {
    "id": "E01",
+   "type": "ellipse",
+   "x": 350,
+   "y": 180,
+   "w": 260,
+   "h": 260,
+   "frame": "#5C7285",
+   "frame_width": 1
+  },
+  {
+   "id": "E02",
    "type": "label",
    "x": 24,
    "y": 14,
@@ -18,7 +28,7 @@
    "bold": true
   },
   {
-   "id": "E02",
+   "id": "E03",
    "type": "rectangle",
    "x": 880,
    "y": 14,
@@ -33,7 +43,7 @@
    "hidden": "fbView.xNotRunning"
   },
   {
-   "id": "E03",
+   "id": "E04",
    "type": "rectangle",
    "x": 880,
    "y": 14,
@@ -48,7 +58,7 @@
    "hidden": "fbView.xNotReady"
   },
   {
-   "id": "E04",
+   "id": "E05",
    "type": "rectangle",
    "x": 880,
    "y": 14,
@@ -63,7 +73,7 @@
    "hidden": "fbView.xNotStopped"
   },
   {
-   "id": "E05",
+   "id": "E06",
    "type": "rectangle",
    "x": 40,
    "y": 200,
@@ -73,7 +83,7 @@
    "frame": "#5C7285"
   },
   {
-   "id": "E06",
+   "id": "E07",
    "type": "rectangle",
    "x": 330,
    "y": 392,
@@ -83,7 +93,7 @@
    "frame": "#5C7285"
   },
   {
-   "id": "E07",
+   "id": "E08",
    "type": "rectangle",
    "x": 300,
    "y": 392,
@@ -93,7 +103,7 @@
    "frame": "#5C7285"
   },
   {
-   "id": "E08",
+   "id": "E09",
    "type": "label",
    "x": 40,
    "y": 172,
@@ -104,7 +114,7 @@
    "color": "#9FB1C0"
   },
   {
-   "id": "E09",
+   "id": "E10",
    "type": "label",
    "x": 292,
    "y": 476,
@@ -116,7 +126,7 @@
    "align": "center"
   },
   {
-   "id": "E10",
+   "id": "E11",
    "type": "label",
    "x": 700,
    "y": 476,
@@ -128,7 +138,7 @@
    "align": "right"
   },
   {
-   "id": "E11",
+   "id": "E12",
    "type": "rectangle",
    "x": 0,
    "y": 207,
@@ -140,7 +150,7 @@
    "hidden": "fbProcess.xInfeedEmpty"
   },
   {
-   "id": "E12",
+   "id": "E13",
    "type": "rectangle",
    "x": 400,
    "y": 400,
@@ -151,7 +161,7 @@
    "move_x": "fbProcess.iPalletOffset"
   },
   {
-   "id": "E13",
+   "id": "E14",
    "type": "rectangle",
    "x": 403,
    "y": 403,
@@ -163,7 +173,7 @@
    "hidden": "fbView.axNoCarton[1]"
   },
   {
-   "id": "E14",
+   "id": "E15",
    "type": "rectangle",
    "x": 432,
    "y": 403,
@@ -175,7 +185,7 @@
    "hidden": "fbView.axNoCarton[2]"
   },
   {
-   "id": "E15",
+   "id": "E16",
    "type": "rectangle",
    "x": 461,
    "y": 403,
@@ -187,7 +197,7 @@
    "hidden": "fbView.axNoCarton[3]"
   },
   {
-   "id": "E16",
+   "id": "E17",
    "type": "rectangle",
    "x": 403,
    "y": 433,
@@ -199,7 +209,7 @@
    "hidden": "fbView.axNoCarton[4]"
   },
   {
-   "id": "E17",
+   "id": "E18",
    "type": "rectangle",
    "x": 432,
    "y": 433,
@@ -211,7 +221,7 @@
    "hidden": "fbView.axNoCarton[5]"
   },
   {
-   "id": "E18",
+   "id": "E19",
    "type": "rectangle",
    "x": 461,
    "y": 433,
@@ -223,7 +233,7 @@
    "hidden": "fbView.axNoCarton[6]"
   },
   {
-   "id": "E19",
+   "id": "E20",
    "type": "rectangle",
    "x": 220,
    "y": 90,
@@ -232,7 +242,7 @@
    "fill": "#F2F5F7"
   },
   {
-   "id": "E20",
+   "id": "E21",
    "type": "rectangle",
    "x": 220,
    "y": 90,
@@ -241,7 +251,7 @@
    "fill": "#F2F5F7"
   },
   {
-   "id": "E21",
+   "id": "E22",
    "type": "rectangle",
    "x": 220,
    "y": 250,
@@ -250,7 +260,7 @@
    "fill": "#F2F5F7"
   },
   {
-   "id": "E22",
+   "id": "E23",
    "type": "rectangle",
    "x": 634,
    "y": 90,
@@ -259,7 +269,7 @@
    "fill": "#F2F5F7"
   },
   {
-   "id": "E23",
+   "id": "E24",
    "type": "rectangle",
    "x": 634,
    "y": 478,
@@ -268,7 +278,7 @@
    "fill": "#F2F5F7"
   },
   {
-   "id": "E24",
+   "id": "E25",
    "type": "rectangle",
    "x": 220,
    "y": 558,
@@ -277,7 +287,7 @@
    "fill": "#F2F5F7"
   },
   {
-   "id": "E25",
+   "id": "E26",
    "type": "rectangle",
    "x": 350,
    "y": 558,
@@ -286,7 +296,7 @@
    "fill": "#F2F5F7"
   },
   {
-   "id": "E26",
+   "id": "E27",
    "type": "rectangle",
    "x": 250,
    "y": 556,
@@ -296,7 +306,7 @@
    "hidden": "fbView.xSF1Trip"
   },
   {
-   "id": "E27",
+   "id": "E28",
    "type": "rectangle",
    "x": 246,
    "y": 562,
@@ -306,7 +316,7 @@
    "hidden": "xDoorOk"
   },
   {
-   "id": "E28",
+   "id": "E29",
    "type": "label",
    "x": 250,
    "y": 530,
@@ -318,21 +328,10 @@
    "align": "center"
   },
   {
-   "id": "E29",
-   "type": "rectangle",
-   "x": 537,
-   "y": 382,
-   "w": 6,
-   "h": 10,
-   "fill": "#5C7285",
-   "alarm": "xSensor1",
-   "alarm_fill": "#F5A524"
-  },
-  {
    "id": "E30",
    "type": "rectangle",
    "x": 537,
-   "y": 472,
+   "y": 382,
    "w": 6,
    "h": 10,
    "fill": "#5C7285",
@@ -342,6 +341,17 @@
   {
    "id": "E31",
    "type": "rectangle",
+   "x": 537,
+   "y": 472,
+   "w": 6,
+   "h": 10,
+   "fill": "#5C7285",
+   "alarm": "xSensor1",
+   "alarm_fill": "#F5A524"
+  },
+  {
+   "id": "E32",
+   "type": "rectangle",
    "x": 587,
    "y": 382,
    "w": 6,
@@ -351,7 +361,7 @@
    "alarm_fill": "#F5A524"
   },
   {
-   "id": "E32",
+   "id": "E33",
    "type": "rectangle",
    "x": 587,
    "y": 472,
@@ -362,10 +372,10 @@
    "alarm_fill": "#F5A524"
   },
   {
-   "id": "E33",
+   "id": "E34",
    "type": "label",
    "x": 510,
-   "y": 356,
+   "y": 484,
    "w": 110,
    "h": 21,
    "text": "Muting sensors",
@@ -374,7 +384,7 @@
    "align": "center"
   },
   {
-   "id": "E34",
+   "id": "E35",
    "type": "rectangle",
    "x": 634,
    "y": 386,
@@ -384,7 +394,7 @@
    "hidden": "fbView.xNoBeam"
   },
   {
-   "id": "E35",
+   "id": "E36",
    "type": "rectangle",
    "x": 634,
    "y": 386,
@@ -394,7 +404,7 @@
    "hidden": "fbView.xNoMuting"
   },
   {
-   "id": "E36",
+   "id": "E37",
    "type": "rectangle",
    "x": 634,
    "y": 386,
@@ -404,7 +414,7 @@
    "hidden": "fbView.xNoInterruption"
   },
   {
-   "id": "E37",
+   "id": "E38",
    "type": "label",
    "x": 650,
    "y": 362,
@@ -413,16 +423,6 @@
    "text": "Light curtain",
    "size": 13,
    "color": "#9FB1C0"
-  },
-  {
-   "id": "E38",
-   "type": "ellipse",
-   "x": 350,
-   "y": 180,
-   "w": 260,
-   "h": 260,
-   "frame": "#5C7285",
-   "frame_width": 1
   },
   {
    "id": "E39",
