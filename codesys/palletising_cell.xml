@@ -1369,9 +1369,967 @@ END_IF</xhtml>
           </ST>
         </body>
       </pou>
+      <pou name="FB_Person" pouType="functionBlock">
+        <interface>
+          <inputVars>
+            <variable name="xToDoor">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xToExit">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="lrCycle">
+              <type>
+                <LREAL />
+              </type>
+            </variable>
+          </inputVars>
+          <outputVars>
+            <variable name="xDoorOpen">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xInCurtain">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="iX">
+              <type>
+                <INT />
+              </type>
+              <initialValue>
+                <simpleValue value="420" />
+              </initialValue>
+            </variable>
+            <variable name="iY">
+              <type>
+                <INT />
+              </type>
+              <initialValue>
+                <simpleValue value="592" />
+              </initialValue>
+            </variable>
+          </outputVars>
+          <localVars>
+            <variable name="lrDoorPath">
+              <type>
+                <LREAL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">distance walked towards the door</xhtml>
+              </documentation>
+            </variable>
+            <variable name="lrExitPath">
+              <type>
+                <LREAL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">distance walked towards the exit</xhtml>
+              </documentation>
+            </variable>
+            <variable name="lrStep">
+              <type>
+                <LREAL />
+              </type>
+            </variable>
+          </localVars>
+          <localVars constant="true">
+            <variable name="lrSpeed">
+              <type>
+                <LREAL />
+              </type>
+              <initialValue>
+                <simpleValue value="200.0" />
+              </initialValue>
+            </variable>
+            <variable name="lrDoorEnd">
+              <type>
+                <LREAL />
+              </type>
+              <initialValue>
+                <simpleValue value="212.0" />
+              </initialValue>
+            </variable>
+            <variable name="lrExitEnd">
+              <type>
+                <LREAL />
+              </type>
+              <initialValue>
+                <simpleValue value="532.0" />
+              </initialValue>
+            </variable>
+          </localVars>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">Animated person for the visualization. Walks to the guard door or to the pallet exit on request, and back. Positions are screen pixels.</xhtml>
+          </documentation>
+        </interface>
+        <body>
+          <ST>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">lrStep := lrSpeed * lrCycle;
+IF xToDoor AND lrExitPath &lt;= 0.0 THEN
+    lrDoorPath := MIN(lrDoorPath + lrStep, lrDoorEnd);
+ELSE
+    lrDoorPath := MAX(lrDoorPath - lrStep, 0.0);
+END_IF
+IF xToExit AND NOT xToDoor AND lrDoorPath &lt;= 0.0 THEN
+    lrExitPath := MIN(lrExitPath + lrStep, lrExitEnd);
+ELSE
+    lrExitPath := MAX(lrExitPath - lrStep, 0.0);
+END_IF
+
+IF lrDoorPath &gt; 0.0 THEN
+    (* left along the fence, then up through the door *)
+    iX := LREAL_TO_INT(420.0 - MIN(lrDoorPath, 120.0));
+    iY := LREAL_TO_INT(592.0 - MAX(lrDoorPath - 120.0, 0.0));
+ELSE
+    (* right along the fence, up to the conveyor, then left into the light curtain *)
+    iX := LREAL_TO_INT(420.0 + MIN(lrExitPath, 300.0) - MAX(lrExitPath - 452.0, 0.0));
+    iY := LREAL_TO_INT(592.0 - MIN(MAX(lrExitPath - 300.0, 0.0), 152.0));
+END_IF
+
+xDoorOpen := lrDoorPath &gt; 125.0;
+xInCurtain := lrExitPath &gt; 512.0;</xhtml>
+          </ST>
+        </body>
+      </pou>
+      <pou name="FB_Process" pouType="functionBlock">
+        <interface>
+          <inputVars>
+            <variable name="xRobotRun">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xConveyorsOn">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="lrCycle">
+              <type>
+                <LREAL />
+              </type>
+            </variable>
+          </inputVars>
+          <outputVars>
+            <variable name="xSensor1">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xSensor2">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xInCurtain">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="iPalletOffset">
+              <type>
+                <INT />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">pixels from the loading position</xhtml>
+              </documentation>
+            </variable>
+            <variable name="iInfeedX">
+              <type>
+                <INT />
+              </type>
+              <initialValue>
+                <simpleValue value="340" />
+              </initialValue>
+            </variable>
+            <variable name="iGripperX">
+              <type>
+                <INT />
+              </type>
+            </variable>
+            <variable name="iGripperY">
+              <type>
+                <INT />
+              </type>
+            </variable>
+            <variable name="lrArmAngle">
+              <type>
+                <LREAL />
+              </type>
+              <initialValue>
+                <simpleValue value="222.8" />
+              </initialValue>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">degrees</xhtml>
+              </documentation>
+            </variable>
+            <variable name="xCarrying">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xInfeedEmpty">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xGripperEmpty">
+              <type>
+                <BOOL />
+              </type>
+              <initialValue>
+                <simpleValue value="TRUE" />
+              </initialValue>
+            </variable>
+            <variable name="iCartons">
+              <type>
+                <INT />
+              </type>
+              <initialValue>
+                <simpleValue value="3" />
+              </initialValue>
+            </variable>
+            <variable name="iPalletsDone">
+              <type>
+                <INT />
+              </type>
+            </variable>
+          </outputVars>
+          <localVars>
+            <variable name="lrPallet">
+              <type>
+                <LREAL />
+              </type>
+            </variable>
+            <variable name="lrInfeed">
+              <type>
+                <LREAL />
+              </type>
+              <initialValue>
+                <simpleValue value="340.0" />
+              </initialValue>
+            </variable>
+            <variable name="lrFront">
+              <type>
+                <LREAL />
+              </type>
+            </variable>
+            <variable name="lrBack">
+              <type>
+                <LREAL />
+              </type>
+            </variable>
+          </localVars>
+          <localVars constant="true">
+            <variable name="lrPickAngle">
+              <type>
+                <LREAL />
+              </type>
+              <initialValue>
+                <simpleValue value="222.8" />
+              </initialValue>
+            </variable>
+            <variable name="lrPlaceAngle">
+              <type>
+                <LREAL />
+              </type>
+              <initialValue>
+                <simpleValue value="107.9" />
+              </initialValue>
+            </variable>
+            <variable name="lrArmSpeed">
+              <type>
+                <LREAL />
+              </type>
+              <initialValue>
+                <simpleValue value="130.0" />
+              </initialValue>
+            </variable>
+            <variable name="lrBeltSpeed">
+              <type>
+                <LREAL />
+              </type>
+              <initialValue>
+                <simpleValue value="70.0" />
+              </initialValue>
+            </variable>
+            <variable name="lrInfeedSpeed">
+              <type>
+                <LREAL />
+              </type>
+              <initialValue>
+                <simpleValue value="170.0" />
+              </initialValue>
+            </variable>
+            <variable name="lrInfeedEnd">
+              <type>
+                <LREAL />
+              </type>
+              <initialValue>
+                <simpleValue value="370.0" />
+              </initialValue>
+            </variable>
+            <variable name="lrRadius">
+              <type>
+                <LREAL />
+              </type>
+              <initialValue>
+                <simpleValue value="130.0" />
+              </initialValue>
+            </variable>
+            <variable name="lrRadians">
+              <type>
+                <LREAL />
+              </type>
+              <initialValue>
+                <simpleValue value="0.0174532925" />
+              </initialValue>
+            </variable>
+            <variable name="iFull">
+              <type>
+                <INT />
+              </type>
+              <initialValue>
+                <simpleValue value="6" />
+              </initialValue>
+            </variable>
+          </localVars>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">Animated process for the visualization: cartons, robot and pallets. The muting sensors and the light curtain follow the pallet position.</xhtml>
+          </documentation>
+        </interface>
+        <body>
+          <ST>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">(* Robot swings between the infeed and the pallet *)
+IF xRobotRun THEN
+    IF xCarrying THEN
+        IF iCartons &lt; iFull AND lrPallet = 0.0 THEN
+            lrArmAngle := MAX(lrArmAngle - lrArmSpeed * lrCycle, lrPlaceAngle);
+            IF lrArmAngle &lt;= lrPlaceAngle THEN
+                xCarrying := FALSE;
+                iCartons := iCartons + 1;
+            END_IF
+        END_IF
+    ELSE
+        lrArmAngle := MIN(lrArmAngle + lrArmSpeed * lrCycle, lrPickAngle);
+        IF lrArmAngle &gt;= lrPickAngle AND lrInfeed &gt;= lrInfeedEnd THEN
+            xCarrying := TRUE;
+            lrInfeed := 40.0;
+        END_IF
+    END_IF
+END_IF
+
+IF xConveyorsOn THEN
+    lrInfeed := MIN(lrInfeed + lrInfeedSpeed * lrCycle, lrInfeedEnd);
+    IF iCartons &gt;= iFull AND lrArmAngle &gt; 150.0 THEN
+        lrPallet := lrPallet + lrBeltSpeed * lrCycle;      (* full pallet leaves *)
+    ELSIF lrPallet &lt; 0.0 THEN
+        lrPallet := MIN(lrPallet + lrBeltSpeed * lrCycle, 0.0);  (* empty pallet arrives *)
+    END_IF
+    IF lrPallet &gt; 360.0 THEN
+        lrPallet := -60.0;
+        iCartons := 0;
+        iPalletsDone := iPalletsDone + 1;
+    END_IF
+END_IF
+
+(* Sensors at 540 and 590, light curtain at 640; the pallet is 90 long *)
+lrBack := 400.0 + lrPallet;
+lrFront := lrBack + 90.0;
+xSensor1 := lrFront &gt;= 540.0 AND lrBack &lt;= 540.0;
+xSensor2 := lrFront &gt;= 590.0 AND lrBack &lt;= 590.0;
+xInCurtain := lrFront &gt;= 640.0 AND lrBack &lt;= 640.0;
+
+iPalletOffset := LREAL_TO_INT(lrPallet);
+iInfeedX := LREAL_TO_INT(lrInfeed);
+xInfeedEmpty := lrInfeed &lt;= 40.0;
+xGripperEmpty := NOT xCarrying;
+iGripperX := LREAL_TO_INT(480.0 + lrRadius * COS(lrArmAngle * lrRadians));
+iGripperY := LREAL_TO_INT(310.0 + lrRadius * SIN(lrArmAngle * lrRadians));</xhtml>
+          </ST>
+        </body>
+      </pou>
+      <pou name="FB_Demo" pouType="functionBlock">
+        <interface>
+          <inputVars>
+            <variable name="xRun">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xMuting">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xDoorOpen">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xPersonInCurtain">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="iPallets">
+              <type>
+                <INT />
+              </type>
+            </variable>
+            <variable name="lrCycle">
+              <type>
+                <LREAL />
+              </type>
+            </variable>
+          </inputVars>
+          <outputVars>
+            <variable name="xReset">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xStart">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xEstop">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">TRUE = pressed</xhtml>
+              </documentation>
+            </variable>
+            <variable name="xToDoor">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xToExit">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xWelded">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xDone">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="iStep">
+              <type>
+                <INT />
+              </type>
+            </variable>
+            <variable name="iFunction">
+              <type>
+                <INT />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">safety function to highlight, 0 = none</xhtml>
+              </documentation>
+            </variable>
+            <variable name="sTitle">
+              <type>
+                <string length="40" />
+              </type>
+            </variable>
+            <variable name="sCaption">
+              <type>
+                <string length="120" />
+              </type>
+            </variable>
+          </outputVars>
+          <localVars>
+            <variable name="lrTime">
+              <type>
+                <LREAL />
+              </type>
+            </variable>
+            <variable name="xNext">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+          </localVars>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">Automatic demonstration of about one minute. Plays the operator: presses the buttons and moves the person. The safety logic decides what stops.</xhtml>
+          </documentation>
+        </interface>
+        <body>
+          <ST>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">xReset := FALSE;
+xStart := FALSE;
+xEstop := FALSE;
+xToDoor := FALSE;
+xToExit := FALSE;
+xWelded := FALSE;
+iFunction := 0;
+xNext := FALSE;
+
+IF NOT xRun THEN
+    iStep := 0;
+    xDone := FALSE;
+    sTitle := 'Manual operation';
+    sCaption := 'Use the buttons, or start the demonstration.';
+ELSIF iStep = 0 THEN
+    iStep := 1;
+    lrTime := 0.0;
+END_IF
+lrTime := lrTime + lrCycle;
+
+IF iStep = 0 THEN
+    xNext := FALSE;
+ELSIF iStep = 1 THEN
+    sTitle := 'Robot palletising cell';
+    sCaption := 'Safety logic running in CODESYS simulation. 69 of 69 automatic checks passed.';
+    xNext := lrTime &gt;= 4.0;
+ELSIF iStep = 2 THEN
+    sTitle := 'SF5  Manual reset';
+    sCaption := 'The operator checks that the cell is empty and presses reset.';
+    iFunction := 5;
+    xReset := TRUE;
+    xNext := lrTime &gt;= 0.7;
+ELSIF iStep = 3 THEN
+    sTitle := 'SF5  Manual reset';
+    sCaption := 'Reset enables the robot, but nothing moves yet.';
+    iFunction := 5;
+    xNext := lrTime &gt;= 2.0;
+ELSIF iStep = 4 THEN
+    sTitle := 'Start';
+    sCaption := 'Start is a separate command.';
+    xStart := TRUE;
+    xNext := lrTime &gt;= 0.3;
+ELSIF iStep = 5 THEN
+    sTitle := 'Production';
+    sCaption := 'The robot stacks cartons on the pallet.';
+    xNext := xMuting;
+ELSIF iStep = 6 THEN
+    sTitle := 'SF2  Muting';
+    sCaption := 'Two sensors recognise the pallet. It may pass the light curtain without a stop.';
+    iFunction := 2;
+    xNext := iPallets &gt; 0;
+ELSIF iStep = 7 THEN
+    sTitle := 'Production';
+    sCaption := 'A jam. The operator walks to the guard door.';
+    iFunction := 1;
+    xToDoor := TRUE;
+    xNext := xDoorOpen;
+ELSIF iStep = 8 THEN
+    sTitle := 'SF1  Guard door';
+    sCaption := 'Opening the door stops the robot and the conveyors.';
+    iFunction := 1;
+    xToDoor := TRUE;
+    xNext := lrTime &gt;= 3.0;
+ELSIF iStep = 9 THEN
+    sTitle := 'SF1  Guard door';
+    sCaption := 'Closing the door does not restart the cell.';
+    iFunction := 1;
+    xNext := lrTime &gt;= 2.0;
+ELSIF iStep = 10 THEN
+    sTitle := 'SF5  Manual reset';
+    sCaption := 'Reset, then start.';
+    iFunction := 5;
+    xReset := TRUE;
+    xNext := lrTime &gt;= 0.7;
+ELSIF iStep = 11 THEN
+    sTitle := 'SF5  Manual reset';
+    sCaption := 'Reset, then start.';
+    iFunction := 5;
+    xNext := lrTime &gt;= 0.4;
+ELSIF iStep = 12 THEN
+    sTitle := 'SF5  Manual reset';
+    sCaption := 'Reset, then start.';
+    iFunction := 5;
+    xStart := TRUE;
+    xNext := lrTime &gt;= 0.3;
+ELSIF iStep = 13 THEN
+    sTitle := 'Production';
+    sCaption := 'Somebody walks towards the pallet exit.';
+    iFunction := 2;
+    xToExit := TRUE;
+    xNext := xPersonInCurtain;
+ELSIF iStep = 14 THEN
+    sTitle := 'SF2  Light curtain';
+    sCaption := 'A person is not a pallet. Without muting, everything stops.';
+    iFunction := 2;
+    xToExit := TRUE;
+    xNext := lrTime &gt;= 3.0;
+ELSIF iStep = 15 THEN
+    sTitle := 'SF2  Light curtain';
+    sCaption := 'The cell stays stopped after the person has left.';
+    iFunction := 2;
+    xNext := lrTime &gt;= 3.0;
+ELSIF iStep = 16 THEN
+    sTitle := 'SF5  Manual reset';
+    sCaption := 'Reset, then start.';
+    iFunction := 5;
+    xReset := TRUE;
+    xNext := lrTime &gt;= 0.7;
+ELSIF iStep = 17 THEN
+    sTitle := 'SF5  Manual reset';
+    sCaption := 'Reset, then start.';
+    iFunction := 5;
+    xNext := lrTime &gt;= 0.4;
+ELSIF iStep = 18 THEN
+    sTitle := 'SF5  Manual reset';
+    sCaption := 'Reset, then start.';
+    iFunction := 5;
+    xStart := TRUE;
+    xNext := lrTime &gt;= 0.3;
+ELSIF iStep = 19 THEN
+    sTitle := 'Production';
+    sCaption := 'The cell is running again.';
+    xNext := lrTime &gt;= 1.5;
+ELSIF iStep = 20 THEN
+    sTitle := 'SF3  Emergency stop';
+    sCaption := 'The emergency stop overrides every other function.';
+    iFunction := 3;
+    xEstop := TRUE;
+    xNext := lrTime &gt;= 3.0;
+ELSIF iStep = 21 THEN
+    sTitle := 'SF3  Emergency stop';
+    sCaption := 'Releasing the button does not restart the cell.';
+    iFunction := 3;
+    xNext := lrTime &gt;= 1.8;
+ELSIF iStep = 22 THEN
+    sTitle := 'SF5  Manual reset';
+    sCaption := 'Reset, then start.';
+    iFunction := 5;
+    xReset := TRUE;
+    xNext := lrTime &gt;= 0.7;
+ELSIF iStep = 23 THEN
+    sTitle := 'SF5  Manual reset';
+    sCaption := 'Reset, then start.';
+    iFunction := 5;
+    xNext := lrTime &gt;= 0.4;
+ELSIF iStep = 24 THEN
+    sTitle := 'SF5  Manual reset';
+    sCaption := 'Reset, then start.';
+    iFunction := 5;
+    xStart := TRUE;
+    xNext := lrTime &gt;= 0.3;
+ELSIF iStep = 25 THEN
+    sTitle := 'Fault test';
+    sCaption := 'Now one of the two conveyor contactors is welded.';
+    iFunction := 5;
+    xWelded := TRUE;
+    xNext := lrTime &gt;= 1.5;
+ELSIF iStep = 26 THEN
+    sTitle := 'Fault test';
+    sCaption := 'Now one of the two conveyor contactors is welded.';
+    iFunction := 1;
+    xToDoor := TRUE;
+    xWelded := TRUE;
+    xNext := xDoorOpen;
+ELSIF iStep = 27 THEN
+    sTitle := 'Fault test';
+    sCaption := 'The second contactor still opens, so the conveyors stop.';
+    iFunction := 1;
+    xToDoor := TRUE;
+    xWelded := TRUE;
+    xNext := lrTime &gt;= 3.0;
+ELSIF iStep = 28 THEN
+    sTitle := 'Fault test';
+    sCaption := 'The contactor feedback shows the fault.';
+    iFunction := 5;
+    xWelded := TRUE;
+    xNext := lrTime &gt;= 1.6;
+ELSIF iStep = 29 THEN
+    sTitle := 'Fault test';
+    sCaption := 'Reset is refused until the contactor is replaced.';
+    iFunction := 5;
+    xReset := TRUE;
+    xWelded := TRUE;
+    xNext := lrTime &gt;= 0.7;
+ELSIF iStep = 30 THEN
+    sTitle := 'Fault test';
+    sCaption := 'Reset is refused until the contactor is replaced.';
+    iFunction := 5;
+    xWelded := TRUE;
+    xNext := lrTime &gt;= 2.5;
+ELSIF iStep = 31 THEN
+    sTitle := 'Repair';
+    sCaption := 'New contactor, correct feedback.';
+    iFunction := 5;
+    xNext := lrTime &gt;= 1.2;
+ELSIF iStep = 32 THEN
+    sTitle := 'SF5  Manual reset';
+    sCaption := 'Reset, then start.';
+    iFunction := 5;
+    xReset := TRUE;
+    xNext := lrTime &gt;= 0.7;
+ELSIF iStep = 33 THEN
+    sTitle := 'SF5  Manual reset';
+    sCaption := 'Reset, then start.';
+    iFunction := 5;
+    xNext := lrTime &gt;= 0.4;
+ELSIF iStep = 34 THEN
+    sTitle := 'SF5  Manual reset';
+    sCaption := 'Reset, then start.';
+    iFunction := 5;
+    xStart := TRUE;
+    xNext := lrTime &gt;= 0.3;
+ELSIF iStep = 35 THEN
+    sTitle := 'ISO 13849-1';
+    sCaption := 'PL calculated in SISTEMA. SF4, the enabling device, is inside the robot controller.';
+    iFunction := 4;
+    xNext := lrTime &gt;= 5.0;
+ELSE
+    xDone := TRUE;
+END_IF
+
+IF xNext THEN
+    iStep := iStep + 1;
+    lrTime := 0.0;
+END_IF</xhtml>
+          </ST>
+        </body>
+      </pou>
+      <pou name="FB_View" pouType="functionBlock">
+        <interface>
+          <inputVars>
+            <variable name="xRobotEnable">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xConveyors">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xDoorOk">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xCurtainOk">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xMuting">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xEstopOk">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xAutomatic">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xFault">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="iCartons">
+              <type>
+                <INT />
+              </type>
+            </variable>
+            <variable name="iFunction">
+              <type>
+                <INT />
+              </type>
+            </variable>
+          </inputVars>
+          <outputVars>
+            <variable name="xRunning">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xSF1Trip">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xSF2Trip">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xSF3Trip">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xSF5Trip">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xNotRunning">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xNotReady">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xNotStopped">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xNoMuting">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xNoBeam">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xNoInterruption">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xNoFault">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="axNoCarton">
+              <type>
+                <array>
+                  <dimension lower="1" upper="6" />
+                  <baseType>
+                    <BOOL />
+                  </baseType>
+                </array>
+              </type>
+            </variable>
+            <variable name="axNoFocus">
+              <type>
+                <array>
+                  <dimension lower="1" upper="5" />
+                  <baseType>
+                    <BOOL />
+                  </baseType>
+                </array>
+              </type>
+            </variable>
+            <variable name="sSF1">
+              <type>
+                <string length="40" />
+              </type>
+            </variable>
+            <variable name="sSF2">
+              <type>
+                <string length="40" />
+              </type>
+            </variable>
+            <variable name="sSF3">
+              <type>
+                <string length="40" />
+              </type>
+            </variable>
+            <variable name="sSF4">
+              <type>
+                <string length="40" />
+              </type>
+            </variable>
+            <variable name="sSF5">
+              <type>
+                <string length="40" />
+              </type>
+            </variable>
+          </outputVars>
+          <localVars>
+            <variable name="diIndex">
+              <type>
+                <DINT />
+              </type>
+            </variable>
+          </localVars>
+          <documentation>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">Values for the visualization only: texts and visibility of the elements.</xhtml>
+          </documentation>
+        </interface>
+        <body>
+          <ST>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">xRunning := xRobotEnable AND xConveyors;
+xNotRunning := NOT xRunning;
+xNotReady := NOT xRobotEnable OR xConveyors;
+xNotStopped := xRobotEnable;
+
+xSF1Trip := NOT xDoorOk;
+xSF2Trip := NOT xCurtainOk AND NOT xMuting;
+xSF3Trip := NOT xEstopOk;
+xSF5Trip := NOT xRobotEnable;
+
+xNoMuting := NOT xMuting;
+xNoInterruption := NOT xSF2Trip;
+xNoBeam := xMuting OR xSF2Trip;
+xNoFault := NOT xFault;
+
+FOR diIndex := 1 TO 6 DO
+    axNoCarton[diIndex] := iCartons &lt; diIndex;
+END_FOR
+FOR diIndex := 1 TO 5 DO
+    axNoFocus[diIndex] := iFunction &lt;&gt; diIndex;
+END_FOR
+
+sSF1 := 'Door closed';
+IF xSF1Trip THEN
+    sSF1 := 'DOOR OPEN';
+END_IF
+sSF2 := 'Light curtain clear';
+IF xMuting THEN
+    sSF2 := 'Muting active';
+ELSIF xSF2Trip THEN
+    sSF2 := 'INTERRUPTED';
+END_IF
+sSF3 := 'Released';
+IF xSF3Trip THEN
+    sSF3 := 'PRESSED';
+END_IF
+sSF4 := 'In the robot controller';
+sSF5 := 'Robot enabled';
+IF xFault THEN
+    sSF5 := 'FAULT, reset refused';
+ELSIF xSF5Trip THEN
+    sSF5 := 'Waiting for reset';
+END_IF</xhtml>
+          </ST>
+        </body>
+      </pou>
       <pou name="PLC_PRG" pouType="program">
         <interface>
           <localVars>
+            <variable name="xDemo">
+              <type>
+                <BOOL />
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">starts the automatic demonstration</xhtml>
+              </documentation>
+            </variable>
             <variable name="xDoorClosed">
               <type>
                 <BOOL />
@@ -1434,6 +2392,16 @@ END_IF</xhtml>
                 <BOOL />
               </type>
             </variable>
+            <variable name="xPersonToDoor">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xPersonToExit">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
             <variable name="xRobotEnable">
               <type>
                 <BOOL />
@@ -1444,9 +2412,69 @@ END_IF</xhtml>
                 <BOOL />
               </type>
             </variable>
+            <variable name="xDoorOk">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xCurtainOk">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xEstopOk">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xSensor1">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xSensor2">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xReset">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xStart">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
+            <variable name="xWelded">
+              <type>
+                <BOOL />
+              </type>
+            </variable>
             <variable name="fbCell">
               <type>
                 <derived name="FB_SafetyCell" />
+              </type>
+            </variable>
+            <variable name="fbProcess">
+              <type>
+                <derived name="FB_Process" />
+              </type>
+            </variable>
+            <variable name="fbPerson">
+              <type>
+                <derived name="FB_Person" />
+              </type>
+            </variable>
+            <variable name="fbDemo">
+              <type>
+                <derived name="FB_Demo" />
+              </type>
+            </variable>
+            <variable name="fbView">
+              <type>
+                <derived name="FB_View" />
               </type>
             </variable>
             <variable name="xFeedback">
@@ -1479,7 +2507,7 @@ END_IF</xhtml>
             </variable>
           </localVars>
           <documentation>
-            <xhtml xmlns="http://www.w3.org/1999/xhtml">Interactive cell. Write the inputs online and watch the outputs.</xhtml>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">Interactive cell. The visualization or an online write changes the inputs.</xhtml>
           </documentation>
         </interface>
         <body>
@@ -1493,17 +2521,33 @@ END_IF
 tLast := tNow;
 xFirstCycleDone := TRUE;
 
-fbCell(xDoorA := xDoorClosed, xDoorB := xDoorClosed,
-    xCurtainA := xCurtainClear, xCurtainB := xCurtainClear,
-    xEstopA := xEstopReleased, xEstopB := xEstopReleased,
-    xMuting1 := xMutingSensor1, xMuting2 := xMutingSensor2,
-    xResetNO := xResetButton, xResetNC := NOT xResetButton,
-    xStart := xStartButton, xOverride := xOverrideButton,
+fbDemo(xRun := xDemo, xMuting := fbCell.xMuting, xDoorOpen := fbPerson.xDoorOpen,
+    xPersonInCurtain := fbPerson.xInCurtain, iPallets := fbProcess.iPalletsDone, lrCycle := lrCycle);
+fbPerson(xToDoor := xPersonToDoor OR fbDemo.xToDoor, xToExit := xPersonToExit OR fbDemo.xToExit,
+    lrCycle := lrCycle);
+
+xDoorOk := xDoorClosed AND NOT fbPerson.xDoorOpen;
+xCurtainOk := xCurtainClear AND NOT fbPerson.xInCurtain AND NOT fbProcess.xInCurtain;
+xEstopOk := xEstopReleased AND NOT fbDemo.xEstop;
+xSensor1 := xMutingSensor1 OR fbProcess.xSensor1;
+xSensor2 := xMutingSensor2 OR fbProcess.xSensor2;
+xReset := xResetButton OR fbDemo.xReset;
+xStart := xStartButton OR fbDemo.xStart;
+xWelded := xContactorWelded OR fbDemo.xWelded;
+
+fbCell(xDoorA := xDoorOk, xDoorB := xDoorOk, xCurtainA := xCurtainOk, xCurtainB := xCurtainOk,
+    xEstopA := xEstopOk, xEstopB := xEstopOk, xMuting1 := xSensor1, xMuting2 := xSensor2,
+    xResetNO := xReset, xResetNC := NOT xReset, xStart := xStart, xOverride := xOverrideButton,
     xAutomatic := xAutomatic, xFeedback := xFeedback, lrCycle := lrCycle);
-xFeedback := NOT fbCell.xContactors AND NOT xContactorWelded;
+xFeedback := NOT fbCell.xContactors AND NOT xWelded;
 
 xRobotEnable := fbCell.xRobotEnable;
-xConveyors := fbCell.xContactors;</xhtml>
+xConveyors := fbCell.xContactors;
+fbProcess(xRobotRun := xRobotEnable AND xConveyors, xConveyorsOn := xConveyors, lrCycle := lrCycle);
+fbView(xRobotEnable := xRobotEnable, xConveyors := xConveyors, xDoorOk := xDoorOk,
+    xCurtainOk := xCurtainOk, xMuting := fbCell.xMuting, xEstopOk := xEstopOk,
+    xAutomatic := xAutomatic, xFault := fbCell.xFault, iCartons := fbProcess.iCartons,
+    iFunction := fbDemo.iFunction);</xhtml>
           </ST>
         </body>
       </pou>

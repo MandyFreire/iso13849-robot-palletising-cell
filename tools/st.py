@@ -4,6 +4,7 @@ Covers only the language subset used in codesys/src. It checks the logic; it
 does not replace the CODESYS compiler.
 """
 
+import math
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -11,13 +12,16 @@ from pathlib import Path
 SOURCES = Path(__file__).resolve().parent.parent / "codesys" / "src"
 # Order in which the units depend on each other.
 UNITS = ("FB_TwoChannel", "FB_ResetButton", "FB_Muting", "FB_SafetyCell",
-         "FB_CellSimulation", "FB_Check", "PRG_Tests", "PLC_PRG")
+         "FB_CellSimulation", "FB_Check", "PRG_Tests", "FB_Person", "FB_Process", "FB_Demo",
+         "FB_View", "PLC_PRG")
 
 VARIABLE = re.compile(r"(\w+)\s*:\s*(.+?)(?:\s*:=\s*(.+?))?;\s*(?:\(\*\s*(.*?)\s*\*\))?$")
 ARRAY = re.compile(r"ARRAY\[(\d+)\.\.(\d+)\] OF (.+)")
 TOKEN = re.compile(r"'[^']*'|:=|<>|<=|>=|\d+\.\d+|[\w.]+|\S")
 WORDS = {"AND": "and", "OR": "or", "NOT": "not", "TRUE": "True", "FALSE": "False",
-         "<>": "!=", "=": "==", "MAX": "max", "LREAL_TO_DINT": "round"}
+         "<>": "!=", "=": "==", "MAX": "max", "MIN": "min", "LREAL_TO_DINT": "round",
+         "LREAL_TO_INT": "round", "TIME_TO_LREAL": "float", "TIME": "_clock",
+         "SIN": "_sin", "COS": "_cos"}
 DEFAULTS = {"BOOL": False, "LREAL": 0.0, "INT": 0, "DINT": 0, "TIME": 0}
 
 
@@ -48,6 +52,8 @@ def load(name):
     for match in re.finditer(r"^(VAR\w*(?: CONSTANT)?)\n(.*?)^END_VAR\n", text, re.S | re.M):
         variables = []
         for line in match[2].splitlines():
+            if re.fullmatch(r"\s*\(\*.*\*\)\s*", line):
+                continue
             parsed = VARIABLE.fullmatch(line.strip())
             if not parsed:
                 raise SyntaxError(f"{name}: {line}")
@@ -64,6 +70,8 @@ def _expression(code, names):
         root = token.split(".")[0]
         if token in WORDS:
             out.append(WORDS[token])
+        elif root in UNITS:                      # a program called by another one
+            out.append(f"_programs[{root!r}]")
         elif root in names:
             out.append(f"self.{token}")
         elif re.match(r"[\d'(),+\-*/<>\[\].]", token):
@@ -118,7 +126,7 @@ def _translate(unit):
             depth += 1
         elif s.rstrip(";") in ("END_IF", "END_FOR"):
             depth -= 1
-        elif call := re.fullmatch(r"(\w+(?:\[\d+\])?)\((.*)\);", s):
+        elif call := re.fullmatch(r"(\w+(?:\[\w+\])?)\((.*)\);", s):
             arguments = [a.split(":=", 1) for a in _split_arguments(call[2])]
             text = ", ".join(f"{k.strip()}={_expression(v, names)}" for k, v in arguments)
             add(f"{_expression(call[1], names)}({text})", depth)
@@ -145,8 +153,8 @@ def _initial(variable, classes):
         if variable.type == "BOOL" else float(variable.initial)
 
 
-def _make_class(unit, classes):
-    scope = {}
+def _make_class(unit, classes, programs, clock):
+    scope = {"_programs": programs, "_clock": clock, "_sin": math.sin, "_cos": math.cos}
     exec(_translate(unit), scope)                # only the sources in this repository
     inputs = {v.name for section, variables in unit.sections
               if section == "VAR_INPUT" for v in variables}
@@ -166,10 +174,12 @@ def _make_class(unit, classes):
         "__init__": __init__, "__call__": __call__, "_run": scope["_run"]})
 
 
-def compile_units():
-    """Python classes for every unit except PLC_PRG, which needs a PLC clock."""
-    classes = {}
+def compile_units(clock=lambda: 0):
+    """Python classes for every unit. The clock returns milliseconds."""
+    classes, programs = {}, {}
     for name in UNITS:
-        if name != "PLC_PRG":
-            classes[name] = _make_class(load(name), classes)
+        unit = load(name)
+        classes[name] = _make_class(unit, classes, programs, clock)
+        if unit.kind == "PROGRAM":
+            programs[name] = classes[name]()
     return classes

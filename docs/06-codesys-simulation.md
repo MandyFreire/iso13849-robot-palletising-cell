@@ -53,6 +53,9 @@ A press longer than 3 s is treated as a stuck button. To make a short press, pre
 | `FB_SafetyCell` | Combines the functions and switches the outputs |
 | `FB_CellSimulation` | Simulates the contactors and the passing of time |
 | `FB_Check`, `PRG_Tests` | Test program |
+| `FB_Process`, `FB_Person` | Moving cartons, robot, pallets and operator |
+| `FB_Demo` | Automatic demonstration of about one minute, with captions |
+| `FB_View` | Texts and visibility for the screen |
 | `PLC_PRG` | Runs the tests once, then the interactive cell |
 
 The sources are in `codesys/src`. After changing one, run `python -m tools.build_plcopen` to rebuild the import file.
