@@ -80,7 +80,7 @@ ELSIF iStep = 6 THEN
     xNext := iPallets > 0;
 ELSIF iStep = 7 THEN
     sTitle := 'Production';
-    sCaption := 'A jam. The operator walks to the guard door.';
+    sCaption := 'The operator walks to the guard door.';
     iFunction := 1;
     xToDoor := lrTime >= 2.0;
     xNext := xDoorOpen;
