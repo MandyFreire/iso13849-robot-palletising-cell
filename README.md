@@ -1,5 +1,7 @@
 # Robot palletising cell: machine safety to ISO 13849-1
 
+**Primeira vez por aqui?** Comece pelo [COMECE_AQUI.md](COMECE_AQUI.md). Em 5 minutos, sem instalar nada, você vê a célula parar quando alguém abre a porta. *(First time here? This step-by-step guide is in Portuguese.)*
+
 A worked example of functional safety for a robot palletising cell, from risk assessment to validation plan. It covers five safety functions, calculates their performance levels with real component data, and tests the safety logic in Python and in CODESYS simulation.
 
 **Result:** all five safety functions reach the required PL d, calculated in Python and confirmed in SISTEMA 3.0.5. The cell is fictional and has not been built, so the checks that need real hardware are still open.
