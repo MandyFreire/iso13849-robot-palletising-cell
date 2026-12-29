@@ -52,7 +52,7 @@ A press longer than 3 s is treated as a stuck button. To make a short press, pre
 The screen shows the cell from above, the state of each safety function, and buttons for the operator. To use it:
 
 1. Import the program as described above.
-2. Choose **Project > Import** and open [`codesys/Cell.export`](../codesys/Cell.export).
+2. Select **Application**, choose **Project > Import** and open [`codesys/Cell.export`](../codesys/Cell.export).
 3. Log in, start the program and open the visualization `Cell`.
 4. Set `PLC_PRG.xDemo` to TRUE for the automatic demonstration, or use the buttons.
 
